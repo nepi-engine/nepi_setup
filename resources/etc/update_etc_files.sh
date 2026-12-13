@@ -22,17 +22,6 @@
 
 sudo -v
 
-if [[ -v $1 ]]; then
-    if [[ -n $1 ]]; then
-        echo "Got config file: ${1}"
-        if [[ -f $1 ]]; then
-            config_file=$1
-            echo "Found config file: ${config_file}"
-
-        fi
-    fi
-fi
-
 if [[ ! -n $CONFIG_USER ]]; then
     CONFIG_USER=$(id -un)
     if [[ ${CONFIG_USER} == 'root' ]]; then
@@ -90,18 +79,17 @@ fi
 
 #############################
 # Load the config file
-
+echo "Loading NEPI System Config"
 if [ ! -f "${ETC_FOLDER}/load_system_config.sh" ]; then
   echo  "Could not find system config file at: ${ETC_FOLDER}/load_system_config.sh"
 else
-
-    source ${ETC_FOLDER}/load_system_config.sh ${config_file}
+    source ${ETC_FOLDER}/load_system_config.sh
     if [ $? -eq 1 ]; then
         echo "Failed to load ${ETC_FOLDER}/load_system_config.sh"
         exit 1
     fi
 fi
-
+echo "NEPI System Config Loaded"
 
 
 
@@ -118,33 +106,40 @@ LOAD_NEPI_CONFIG=0
 ###########################################
 # USER PASSWORD UPDATES
 if [[ ${CONFIG_USER} == 'nepi' || ${CONFIG_USER} == 'nepihost' ]]; then
+    echo "Updating NEPI Users"
     source ${ETC_FOLDER}/scripts/update_etc_users.sh $LOAD_NEPI_CONFIG
 fi
 
 ###########################################
 # HOSTNAME AND HOSTS UPDATES
+echo "Updating NEPI Hostname"
 source ${ETC_FOLDER}/scripts/update_etc_hostname.sh $LOAD_NEPI_CONFIG
 # Update System Config from Current
 # export NEPI_DEVICE_ID=$(hostname)
 # update_yaml_value "NEPI_DEVICE_ID" $NEPI_DEVICE_ID ${ETC_FOLDER}/nepi_system_config.yaml
 ###########################################
 # CHRONY TIME UPDATES
+echo "Updating NEPI NTP"
 source ${ETC_FOLDER}/scripts/update_etc_time_ntps.sh $LOAD_NEPI_CONFIG
 
 #############################
 # WIRED NETWORK STATIC IP UPDATES
+echo "Updating NEPI Static IP"
 source ${ETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG
 
 #############################
 # WIRED NETWORK ALIAS IP UPDATES
+echo "Updating NEPI Alias IPs"
 source ${ETC_FOLDER}/scripts/update_etc_wired_aliases.sh $LOAD_NEPI_CONFIG
 
 ###########################################
 # WIRED DHCP UPDATES
+echo "Updating NEPI DHCP"
 source ${ETC_FOLDER}/scripts/update_etc_wired_dhcp.sh $LOAD_NEPI_CONFIG
 
 ###########################################
 # WIFI CLIENT UPDATES
+echo "Updating NEPI WIFI Settings"
 source ${ETC_FOLDER}/scripts/update_etc_wifi_enable.sh $LOAD_NEPI_CONFIG
 
 ###########################################
@@ -161,6 +156,7 @@ source ${ETC_FOLDER}/scripts/update_etc_wifi_access_point.sh $LOAD_NEPI_CONFIG
 
 ###########################################
 # SSH KEY UPDATES
+echo "Updating NEPI SSH Keys"
 source ${ETC_FOLDER}/scripts/update_etc_ssh_keys.sh $LOAD_NEPI_CONFIG
 
 

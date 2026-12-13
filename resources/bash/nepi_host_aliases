@@ -455,6 +455,8 @@ export -f nepidisable
 
 function nepirestart(){
   sudo -v
+  nepistop
+  sleep 2
   sudo systemctl restart nepi_docker
 }
 export -f nepirestart

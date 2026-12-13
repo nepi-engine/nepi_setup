@@ -29,15 +29,7 @@ import yaml
 
 config_folder=os.path.dirname(sys.argv[0])
 config_file=config_folder + "/nepi_system_config.yaml"
-if len(sys.argv) > 2:
-    arg2 = sys.argv[2]
-    if os.path.exists(arg2):
-        config_file=str(arg2)
-
-backup_file=config_file.replace('.yaml','.bak')
-
-
-
+backup_file=config_folder + "/nepi_system_config.yaml.bak"
 
 print_list=[]
 def read_yaml_2_dict(file_path):
@@ -54,15 +46,20 @@ def read_yaml_2_dict(file_path):
        print_list.append("success=-2")
     return dict_from_file
 
+
+# update_dict = read_yaml_2_dict(update_file)
+# print("UPDATE_DICT: " + str(update_dict))
+config_dict = dict()
 if os.path.exists(config_file) == True:
         config_dict = read_yaml_2_dict(config_file)
-        if config_dict is not None:
-            if os.path.exists(backup_file) == True:
-                backup_dict = read_yaml_2_dict(backup_file)
-                if backup_dict is not None:
-                    for key in backup_dict.keys():
-                        if key not in config_dict.keys():
-                            config_dict[key] = backup_dict[key]
+        if config_dict is None:
+            config_dict = dict()
+        if os.path.exists(backup_file) == True:
+            backup_dict = read_yaml_2_dict(backup_file)
+            if backup_dict is not None:
+                for key in backup_dict.keys():
+                    if key not in config_dict.keys():
+                        config_dict[key] = backup_dict[key]
             for key in config_dict.keys():
                 print_string=(str(key) + "=" + str(config_dict[key]))
                 print_list.append(print_string)

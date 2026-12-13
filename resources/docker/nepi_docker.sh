@@ -76,13 +76,10 @@ SYSTEM_SCRIPTS_FOLDER=${SETC_FOLDER}/scripts
 
 
 function nepiload(){
-    local config_file="$1"
-
-
     NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
     if [[ -f "$NEPI_CONFIG_LOAD_FILE" ]]; then
         echo "Running System Config Load Script: ${NEPI_CONFIG_LOAD_FILE}"
-        source $NEPI_CONFIG_LOAD_FILE ${config_file}
+        source $NEPI_CONFIG_LOAD_FILE
         if [ $? -eq 1 ]; then
             echo "Failed to load ${NEPI_CONFIG_LOAD_FILE}"
         fi
@@ -473,37 +470,30 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         NEPI_CONFIG_UPDATE_FILE=/mnt/nepi_config/system_cfg/etc/update_etc_files.sh
         NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
         NEPI_CONFIG_FILE=${SETC_FOLDER}/nepi_system_config.yaml
-        tmp_file="${NEPI_CONFIG_FILE%.sh}.tmp"
-        update_file="${NEPI_CONFIG_FILE%.sh}.update"
+        update_file=${SETC_FOLDER}/nepi_system_config.update
         echo "Got NEPI System Update Request"
-        echo "Creating tmp file ${tmp_file}"
-        cp $NEPI_CONFIG_FILE $tmp_file
         update_yaml_value "NEPI_UPDATING_CONFIG" 1 $DOCKER_CONFIG_FILE
         if [[ -f $NEPI_CONFIG_UPDATE_FILE ]]; then
             
             if [[ -f $update_file ]]; then
-                echo "Syncing ${update_file} to ${tmp_file}"
-                replace=1
-                sync_yaml_files $update_file $tmp_file $replace
+                echo "Syncing ${NEPI_CONFIG_FILE} to ${update_file}"
+                sync_yaml_files $NEPI_CONFIG_FILE $update_file
+                cp  $update_file $NEPI_CONFIG_FILE
             fi
-        fi
-
-        if [[ -f $tmp_file ]]; then
-            echo "Calling Update ETC Script with ${tmp_file}"
-            echo $(cat $tmp_file)
-            source $NEPI_CONFIG_UPDATE_FILE ${tmp_file}
+            echo "Calling Update ETC Script"
+            source $NEPI_CONFIG_UPDATE_FILE
             #sleep 20
         fi
+        #echo "Removing update file ${update_file}"
+        rm $update_file 2> /dev/null
         sleep 5
         if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
             sninet
         else
             snnet
         fi
-        echo "Removing update file ${update_file}"
-        rm $update_file 2> /dev/null
-        echo "Removing tmp file ${tmp_file}"
-        rm $tmp_file 2> /dev/null
+
+
         update_yaml_value "NEPI_UPDATING_CONFIG" 0 $DOCKER_CONFIG_FILE
         update_yaml_value "NEPI_UPDATE_CONFIG" 0 $DOCKER_CONFIG_FILE
         echo "NEPI Update Complete"
@@ -658,8 +648,8 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
     fi
     updatenetlist
 
-    echo "Iteration: $count"
-    ((count++))
+    # echo "Iteration: $count"
+    # ((count++))
     
 done
 

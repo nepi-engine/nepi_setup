@@ -21,8 +21,6 @@
 
 # This script loads the nepi_system_config.yaml values
 
-
-
 if [[ ! -n $CONFIG_USER ]]; then
     CONFIG_USER=$(id -un)
     if [[ ${CONFIG_USER} == 'root' ]]; then
@@ -65,30 +63,15 @@ if [[ ":$CONFIG_FOLDER:" != *":$SETUP_FOLDER:"* ]]; then
     clean_yaml_file $BACKUP_FILE
 fi
 
-if [[ -f $FACTORY_CONFIG_FILE ]]; then
-    sync_yaml_files $FACTORY_CONFIG_FILE $NEPI_CONFIG_FILE       
-fi
+# if [[ -f $FACTORY_CONFIG_FILE ]]; then
+#     sync_yaml_files $FACTORY_CONFIG_FILE $NEPI_CONFIG_FILE       
+# fi
 
 if [[ -f "$LOAD_SCRIPT" ]]; then
     success=0
     eval_cmd="load_vals=$(python3 $LOAD_SCRIPT )"  #2>/dev/null"
-    config_file=''
-    if [[ -v $1 ]]; then
-        if [[ -n $1 ]]; then
-            if [[ -f $1 ]]; then
-                config_file=$1
-                echo "Loading config file: ${config_file}"
-                eval_cmd="load_vals=$(python3 $LOAD_SCRIPT ${config_file})"  #2>/dev/null"
-            fi
-        fi
-    fi
-
-    
     eval "$eval_cmd"
-    if [[ -n $config_file ]]; then
-        echo "${load_vals}"
-    fi
-    
+    #echo "Got Values ${load_vals}"
     for entry in $load_vals; do
         export ${entry}
     done
