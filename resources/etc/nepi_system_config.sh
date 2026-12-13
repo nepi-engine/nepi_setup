@@ -191,13 +191,6 @@ function update_current_config() {
         export NEPI_NTP_IP='NONE'
     fi
 
-    CURRENT_NEPI_USER_PW="$NEPI_USER_PW"
-    CURRENT_NEPI_HOST_PW="$NEPI_HOST_PW"
-    CURRENT_NEPI_ADMIN_PW="$NEPI_ADMIN_PW"
-    CURRENT_NEPI_DEVICE_ID="$NEPI_DEVICE_ID"
-    CURRENT_NEPI_DEVICE_MD="$NEPI_DEVICE_MD"
-    CURRENT_NEPI_DEVICE_SN="$NEPI_DEVICE_SN"
-    CURRENT_NEPI_WIRED_INTERFACE="$NEPI_WIRED_INTERFACE"
     CURRENT_NEPI_STATIC_IP=$(fix_ipv4_netmask $NEPI_STATIC_IP)
     CURRENT_NEPI_GATEWAY_IP="$NEPI_GATEWAY_IP"
     CURRENT_NEPI_ALIAS_IP_1=$(fix_ipv4_netmask $NEPI_ALIAS_IP_1)
@@ -206,6 +199,13 @@ function update_current_config() {
     CURRENT_NEPI_ALIAS_IP_4=$(fix_ipv4_netmask $NEPI_ALIAS_IP_4)
     CURRENT_NEPI_NTP_IP="$NEPI_NTP_IP"
     CURRENT_NEPI_ROS_IP="$NEPI_ROS_IP"
+    CURRENT_NEPI_DEVICE_ID="$NEPI_DEVICE_ID"
+    CURRENT_NEPI_DEVICE_MD="$NEPI_DEVICE_MD"
+    CURRENT_NEPI_DEVICE_SN="$NEPI_DEVICE_SN"
+    CURRENT_NEPI_USER_PW="$NEPI_USER_PW"
+    CURRENT_NEPI_HOST_PW="$NEPI_HOST_PW"
+    CURRENT_NEPI_ADMIN_PW="$NEPI_ADMIN_PW"
+    CURRENT_NEPI_WIRED_INTERFACE="$NEPI_WIRED_INTERFACE"
     CURRENT_NEPI_FS_AB="$NEPI_FS_AB"
     CURRENT_NEPI_IMPORT_PATH="$NEPI_IMPORT_PATH"
     CURRENT_NEPI_EXPORT_PATH="$NEPI_EXPORT_PATH"
@@ -242,13 +242,9 @@ function print_current_config(){
     echo "######################"
     echo "Current Settings"
     echo "######################"
-    echo "NEPI_USER_PW: ${CURRENT_NEPI_USER_PW}"
-    echo "NEPI_HOST_PW: ${CURRENT_NEPI_HOST_PW}"
-    echo "NEPI_ADMIN_PW: ${CURRENT_NEPI_ADMIN_PW}"
-    echo "NEPI_DEVICE_ID: ${CURRENT_NEPI_DEVICE_ID}"
-    echo "NEPI_DEVICE_MD: ${CURRENT_NEPI_DEVICE_MD}"
-    echo "NEPI_DEVICE_SN: ${CURRENT_NEPI_DEVICE_SN}"
-    echo "NEPI_WIRED_INTERFACE: ${CURRENT_NEPI_WIRED_INTERFACE}"
+
+
+
     echo "NEPI_STATIC_IP: ${CURRENT_NEPI_STATIC_IP}"
     echo "NEPI_GATEWAY_IP: ${CURRENT_NEPI_GATEWAY_IP}"
     echo "NEPI_ALIAS_IP_1: ${CURRENT_NEPI_ALIAS_IP_1}"
@@ -257,6 +253,13 @@ function print_current_config(){
     echo "NEPI_ALIAS_IP_4: ${CURRENT_NEPI_ALIAS_IP_4}"
     echo "NEPI_NTP_IP: ${CURRENT_NEPI_NTP_IP}"
     echo "NEPI_ROS_IP: ${CURRENT_NEPI_ROS_IP}"
+    echo "NEPI_DEVICE_ID: ${CURRENT_NEPI_DEVICE_ID}"
+    echo "NEPI_DEVICE_MD: ${CURRENT_NEPI_DEVICE_MD}"
+    echo "NEPI_DEVICE_SN: ${CURRENT_NEPI_DEVICE_SN}"
+    echo "NEPI_USER_PW: ${CURRENT_NEPI_USER_PW}"
+    echo "NEPI_HOST_PW: ${CURRENT_NEPI_HOST_PW}"
+    echo "NEPI_ADMIN_PW: ${CURRENT_NEPI_ADMIN_PW}"
+    echo "NEPI_WIRED_INTERFACE: ${CURRENT_NEPI_WIRED_INTERFACE}"
     echo "NEPI_FS_AB: ${CURRENT_NEPI_FS_AB}"
     echo "NEPI_IMPORT_PATH: ${CURRENT_NEPI_IMPORT_PATH}"
     echo "NEPI_EXPORT_PATH: ${CURRENT_NEPI_EXPORT_PATH}"
@@ -269,13 +272,9 @@ function print_current_config(){
 function udpate_config_file(){
     echo "Updating nepi system config values in file ${SYSTEM_SYS_CONFIG_FILE}"
     echo ""
-    update_yaml_value "NEPI_USER_PW" $CURRENT_NEPI_USER_PW $SYSTEM_SYS_CONFIG_FILE
-    update_yaml_value "NEPI_HOST_PW" $CURRENT_NEPI_HOST_PW $SYSTEM_SYS_CONFIG_FILE
-    update_yaml_value "NEPI_ADMIN_PW" $CURRENT_NEPI_ADMIN_PW $SYSTEM_SYS_CONFIG_FILE
-    update_yaml_value "NEPI_DEVICE_ID" $CURRENT_NEPI_DEVICE_ID $SYSTEM_SYS_CONFIG_FILE
-    update_yaml_value "NEPI_DEVICE_MD" $CURRENT_NEPI_DEVICE_MD $SYSTEM_SYS_CONFIG_FILE
-    update_yaml_value "NEPI_DEVICE_SN" $CURRENT_NEPI_DEVICE_SN $SYSTEM_SYS_CONFIG_FILE
-    update_yaml_value "NEPI_WIRED_INTERFACE" $CURRENT_NEPI_WIRED_INTERFACE $SYSTEM_SYS_CONFIG_FILE
+
+
+
     update_yaml_value "NEPI_STATIC_IP" $CURRENT_NEPI_STATIC_IP $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_GATEWAY_IP" $CURRENT_NEPI_GATEWAY_IP $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_ALIAS_IP_1" $CURRENT_NEPI_ALIAS_IP_1 $SYSTEM_SYS_CONFIG_FILE
@@ -284,6 +283,13 @@ function udpate_config_file(){
     update_yaml_value "NEPI_ALIAS_IP_4" $CURRENT_NEPI_ALIAS_IP_4 $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_NTP_IP" $CURRENT_NEPI_NTP_IP $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_ROS_IP" ${CURRENT_NEPI_STATIC_IP%%/*} $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_DEVICE_ID" $CURRENT_NEPI_DEVICE_ID $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_DEVICE_MD" $CURRENT_NEPI_DEVICE_MD $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_DEVICE_SN" $CURRENT_NEPI_DEVICE_SN $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_USER_PW" $CURRENT_NEPI_USER_PW $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_HOST_PW" $CURRENT_NEPI_HOST_PW $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_ADMIN_PW" $CURRENT_NEPI_ADMIN_PW $SYSTEM_SYS_CONFIG_FILE
+    update_yaml_value "NEPI_WIRED_INTERFACE" $CURRENT_NEPI_WIRED_INTERFACE $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_FS_AB" $CURRENT_NEPI_FS_AB $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_IMPORT_PATH" $CURRENT_NEPI_IMPORT_PATH $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_EXPORT_PATH" $CURRENT_NEPI_EXPORT_PATH $SYSTEM_SYS_CONFIG_FILE
@@ -502,13 +508,14 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
 
         echo ""
         PS3=$'\n'"Please enter your choice by NUMBER: "
-        options=(   "VIEW ALL SETTINGS" "Update NEPI_USER_PW" "Update NEPI_HOST_PW" "Update NEPI_ADMIN_PW" \
+        options=(           "Update NEPI_STATIC_IP" "Update NEPI_GATEWAY_IP" \
+                            "Update NEPI_ALIAS_IP_1" "Update NEPI_ALIAS_IP_2"  "Update NEPI_ALIAS_IP_3" "Update NEPI_ALIAS_IP_4" \
+                            "Update NEPI_NTP_IP" "Update NEPI_ROS_IP" \
                             "Update NEPI_DEVICE_ID" "Update NEPI_DEVICE_MD" "Update NEPI_DEVICE_SN" \
-                            "Update NEPI_WIRED_INTERFACE" "Update NEPI_STATIC_IP" "Update NEPI_GATEWAY_IP" \
-                            "Update NEPI_ALIAS_IP_1" "Update NEPI_ALIAS_IP_2"  "Update NEPI_ALIAS_IP_3" "Update NEPI_ALIAS_IP_4" "Update NEPI_NTP_IP" \
+                            "Update NEPI_USER_PW" "Update NEPI_HOST_PW" "Update NEPI_ADMIN_PW" \
                             "Update NEPI_FS_AB" "Update NEPI_IMPORT_PATH" "Update NEPI_EXPORT_PATH" "Update NEPI_SSH_KEY"\
-                            "CONNECT WIFI" \
-                            "FACTORY RESET" "APPLY SETTINGS" )
+                            "CONNECT WIFI" "Update NEPI_WIRED_INTERFACE" \
+                            "FACTORY RESET" "VIEW ALL SETTINGS" "APPLY SETTINGS" )
 
         while true; do
             #clear # Optional: Clear the screen before displaying the menu
@@ -518,12 +525,224 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
             select opt in "${options[@]}" ; do
                 case $opt in
 
-
-                            "VIEW ALL SETTINGS")
-                                print_yaml_file $SYSTEM_SYS_CONFIG_FILE
-                                break # Exit the select statement, re-display menu
+               
+                            "Update NEPI_STATIC_IP")
+                                read -p $'\n'"Enter a new Static IP Address/Netmask: " USER_INPUT
+                                USER_INPUT=$(fix_ipv4_netmask $USER_INPUT)
+                                if [[ "$USER_INPUT" == '' ]]; then
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                elif is_valid_ipv4_netmask "$USER_INPUT"; then
+                                    CURRENT_NEPI_STATIC_IP=$USER_INPUT
+                                    #CURRENT_NEPI_ROS_IP=${CURRENT_NEPI_STATIC_IP%%/*}
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP/Netmask Format ${USER_INPUT}"
+                                fi
                                 ;;
-                            "Update NEPI_USER_PW")
+                            "Update NEPI_GATEWAY_IP")
+<<<<<<< HEAD
+                                read -p $'\n'"Enter a new Gateway IP Address, or Empty Line for NONE: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=NONE
+                                fi
+                                if [[ "$USER_INPUT" == '' ]]; then
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
+                                elif is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
+=======
+                                read -p $'\n'"Enter a new Gateway IP Address, or Empty Line for None: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" || "${USER_INPUT}" == "None" ]]; then
+                                    USER_INPUT=None
+                                    return 0
+                                fi
+                                if is_valid_ipv4 "$USER_INPUT"; then
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
+                                    CURRENT_NEPI_GATEWAY_IP=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP Format ${USER_INPUT}"
+                                fi
+                                ;;
+                            "Update NEPI_ALIAS_IP_1")
+<<<<<<< HEAD
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for NONE: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=NONE
+                                fi
+                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
+=======
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for None: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" || "${USER_INPUT}" == "None" ]]; then
+                                    USER_INPUT=None
+                                    return 0
+                                fi
+                                USER_INPUT=$(fix_ipv4_netmask $USER_INPUT)
+                                if is_valid_ipv4_netmask "$USER_INPUT"; then
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
+                                    CURRENT_NEPI_ALIAS_IP_1=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP/Netmask Format ${USER_INPUT}"
+                                fi
+                                ;;
+                            "Update NEPI_ALIAS_IP_2")
+<<<<<<< HEAD
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for NONE: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=NONE
+                                fi
+                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
+=======
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for None: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" || "${USER_INPUT}" == "None" ]]; then
+                                    USER_INPUT=None
+                                    return 0
+                                fi
+                                USER_INPUT=$(fix_ipv4_netmask $USER_INPUT)
+                                if is_valid_ipv4_netmask "$USER_INPUT"; then
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
+                                    CURRENT_NEPI_ALIAS_IP_2=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP/Netmask Format ${USER_INPUT}"
+                                fi
+                                ;;
+                            "Update NEPI_ALIAS_IP_3")
+<<<<<<< HEAD
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for NONE: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=NONE
+                                fi
+                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
+=======
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for None: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" || "${USER_INPUT}" == "None" ]]; then
+                                    USER_INPUT=None
+                                    return 0
+                                fi
+                                USER_INPUT=$(fix_ipv4_netmask $USER_INPUT)
+                                if is_valid_ipv4_netmask "$USER_INPUT"; then
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
+                                    CURRENT_NEPI_ALIAS_IP_3=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP/Netmask Format ${USER_INPUT}"
+                                fi
+                                ;;
+                            "Update NEPI_ALIAS_IP_4")
+<<<<<<< HEAD
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for NONE: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=NONE
+                                fi
+                                USER_INPUT=$(fix_ipv4_netmask "$USER_INPUT")
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
+=======
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for None: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" || "${USER_INPUT}" == "None" ]]; then
+                                    USER_INPUT=None
+                                    return 0
+                                fi
+                                USER_INPUT=$(fix_ipv4_netmask $USER_INPUT)
+                                if is_valid_ipv4_netmask "$USER_INPUT"; then
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
+                                    CURRENT_NEPI_ALIAS_IP_4=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP/Netmask Format ${USER_INPUT}"
+                                fi
+                                ;;
+                            "Update NEPI_NTP_IP")
+                                read -p $'\n'"Enter a new NTP Source IP Address, or Empty Line to Clear: " USER_INPUT
+<<<<<<< HEAD
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=NONE
+                                fi
+                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
+                                if is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
+=======
+                                if [[ "${USER_INPUT}" == "" || "${USER_INPUT}" == "None" ]]; then
+                                    USER_INPUT=None
+                                    return 0
+                                fi
+                                if is_valid_ipv4 "$USER_INPUT"; then
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
+                                    CURRENT_NEPI_NTP_IP=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP Format ${USER_INPUT}"
+                                fi
+                                ;;
+                            "Update NEPI_ROS_IP")
+                                read -p $'\n'"Enter a new ROS Source IP Address, or Empty Line to Clear: " USER_INPUT
+                                if [[ "${USER_INPUT}" == "" ]]; then
+                                    USER_INPUT=HOST
+                                    return 0
+                                fi
+                                if is_valid_ipv4 "$USER_INPUT"; then
+                                    CURRENT_NEPI_ROS_IP=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid IP Format ${USER_INPUT}"
+                                fi
+                                ;;
+
+                            "Update NEPI_DEVICE_ID")
+                                read -p $'\n'"Enter a new Device ID Name: " USER_INPUT
+                                if [[ "$USER_INPUT" == '' ]]; then
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                elif is_valid_did "$USER_INPUT"; then
+                                    CURRENT_NEPI_DEVICE_ID=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid Device ID"
+                                fi           
+                                print_current_config
+                                echo "Select Config to Update:"
+                            ;;
+                            "Update NEPI_DEVICE_MD")
+                                read -p $'\n'"Enter a new Device Model Name: " USER_INPUT
+                                if [[ "$USER_INPUT" == '' ]]; then
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                elif is_valid_string "$USER_INPUT"; then
+                                    CURRENT_NEPI_DEVICE_MD=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid Device Model Name ${USER_INPUT}"
+                                fi           
+
+                            ;;
+                            "Update NEPI_DEVICE_SN")
+                                read -p $'\n'"Enter a new 6 digit Serial Number: " USER_INPUT
+                                if [[ "$USER_INPUT" == '' ]]; then
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                elif is_valid_sn "$USER_INPUT"; then
+                                    CURRENT_NEPI_DEVICE_SN=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid Serial Number Format"
+                                fi
+                                ;;
+                                "Update NEPI_USER_PW")
                                 read -p $'\n'"Enter a new password for 'nepi' user: " USER_INPUT
                                 if [[ "$USER_INPUT" == '' ]]; then
                                     echo ""
@@ -564,165 +783,6 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                     echo "Not A Valid Password"
                                 fi           
                             ;;
-                            "Update NEPI_DEVICE_ID")
-                                read -p $'\n'"Enter a new Device ID Name: " USER_INPUT
-                                if [[ "$USER_INPUT" == '' ]]; then
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                elif is_valid_did "$USER_INPUT"; then
-                                    CURRENT_NEPI_DEVICE_ID=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid Device ID"
-                                fi           
-                                print_current_config
-                                echo "Select Config to Update:"
-                            ;;
-                            "Update NEPI_DEVICE_MD")
-                                read -p $'\n'"Enter a new Device Model Name: " USER_INPUT
-                                if [[ "$USER_INPUT" == '' ]]; then
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                elif is_valid_string "$USER_INPUT"; then
-                                    CURRENT_NEPI_DEVICE_MD=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid Device Model Name"
-                                fi           
-
-                            ;;
-                        "Update NEPI_DEVICE_SN")
-                                read -p $'\n'"Enter a new 6 digit Serial Number: " USER_INPUT
-                                if [[ "$USER_INPUT" == '' ]]; then
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                elif is_valid_sn "$USER_INPUT"; then
-                                    CURRENT_NEPI_DEVICE_SN=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid Serial Number Format"
-                                fi
-                                ;;
-                            "Update NEPI_WIRED_INTERFACE")
-                                read -p $'\n'"Enter a new Wired Interface name: " USER_INPUT
-                                if [[ "$USER_INPUT" == '' ]]; then
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                elif [[ -n "$USER_INPUT" && "$USER_INPUT" != *" "* ]]; then
-                                    CURRENT_NEPI_WIRED_INTERFACE=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid Wired Interface name"
-                                fi
-                                ;;
-                            "Update NEPI_STATIC_IP")
-                                read -p $'\n'"Enter a new Static IP Address/Netmask: " USER_INPUT
-                                if [[ "$USER_INPUT" == '' ]]; then
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                elif is_valid_ipv4_netmask "$USER_INPUT"; then
-                                    CURRENT_NEPI_STATIC_IP=$USER_INPUT
-                                    CURRENT_NEPI_ROS_IP=${CURRENT_NEPI_STATIC_IP%%/*}
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP/Netmask Format"
-                                fi
-                                ;;
-                            "Update NEPI_GATEWAY_IP")
-                                read -p $'\n'"Enter a new Gateway IP Address, or Empty Line for NONE: " USER_INPUT
-                                if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=NONE
-                                fi
-                                if [[ "$USER_INPUT" == '' ]]; then
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                elif is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
-                                    CURRENT_NEPI_GATEWAY_IP=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP Format"
-                                fi
-                                ;;
-                            "Update NEPI_ALIAS_IP_1")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for NONE: " USER_INPUT
-                                if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=NONE
-                                fi
-                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
-                                    CURRENT_NEPI_ALIAS_IP_1=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP/Netmask Format"
-                                fi
-                                ;;
-                            "Update NEPI_ALIAS_IP_2")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for NONE: " USER_INPUT
-                                if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=NONE
-                                fi
-                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
-                                    CURRENT_NEPI_ALIAS_IP_2=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP/Netmask Format"
-                                fi
-                                ;;
-                            "Update NEPI_ALIAS_IP_3")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for NONE: " USER_INPUT
-                                if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=NONE
-                                fi
-                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
-                                    CURRENT_NEPI_ALIAS_IP_3=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP/Netmask Format"
-                                fi
-                                ;;
-                            "Update NEPI_ALIAS_IP_4")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for NONE: " USER_INPUT
-                                if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=NONE
-                                fi
-                                USER_INPUT=$(fix_ipv4_netmask "$USER_INPUT")
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
-                                    CURRENT_NEPI_ALIAS_IP_4=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP/Netmask Format"
-                                fi
-                                ;;
-                            "Update NEPI_NTP_IP")
-                                read -p $'\n'"Enter a new NTP Source IP Address, or Empty Line to Clear: " USER_INPUT
-                                if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=NONE
-                                fi
-                                USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
-                                    CURRENT_NEPI_NTP_IP=$USER_INPUT
-                                    echo ""
-                                    break # Exit the select statement, re-display menu
-                                else
-                                    echo "Not A Valid IP Format"
-                                fi
-                                ;;
-
-
                             "Update NEPI_FS_AB")
                                 read -p $'\n'"Enter 1 or 0 to enable or disable NEPI AB Backup Filesystem: " USER_INPUT
                                 if [[ "$USER_INPUT" == '' ]]; then
@@ -778,7 +838,19 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 break # Exit the select statement
 
                                 ;;
-
+                            "Update NEPI_WIRED_INTERFACE")
+                                read -p $'\n'"Enter a new Wired Interface name: " USER_INPUT
+                                if [[ "$USER_INPUT" == '' ]]; then
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                elif [[ -n "$USER_INPUT" && "$USER_INPUT" != *" "* ]]; then
+                                    CURRENT_NEPI_WIRED_INTERFACE=$USER_INPUT
+                                    echo ""
+                                    break # Exit the select statement, re-display menu
+                                else
+                                    echo "Not A Valid Wired Interface name"
+                                fi
+                                ;;
                             "CONNECT WIFI")
                                 if is_wifi_enabled; then
 
@@ -804,6 +876,11 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 else
                                     break
                                 fi
+                                ;;
+
+                            "VIEW ALL SETTINGS")
+                                print_yaml_file $SYSTEM_SYS_CONFIG_FILE
+                                break # Exit the select statement, re-display menu
                                 ;;
                             "APPLY SETTINGS")
                                 break 2 # Exit both the select and the while loop

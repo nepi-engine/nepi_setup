@@ -2773,7 +2773,6 @@ function fix_ipv4_netmask() {
         echo "${ip}/${nm}"
       else
         echo "${ip}/24"
-        return 2 # Invalid IP address format
       fi
     else
       echo ${input}
@@ -5229,6 +5228,7 @@ function nepigithub {
                                   fi  
                               done   
           fi
+<<<<<<< HEAD
 
           if [[ -n $ghub_email ]]; then
                   ghub_name=$(echo "$ghub_email" | sed -E 's/"?([^"]+)"? <.*>/\1/')
@@ -5239,6 +5239,18 @@ function nepigithub {
         fi
         
 
+=======
+
+          if [[ -n $ghub_email ]]; then
+                  ghub_name=$(echo "$ghub_email" | sed -E 's/"?([^"]+)"? <.*>/\1/')
+                  git config --global user.email "$ghub_email"
+                  git config --global user.name "$ghub_name"
+          
+          fi
+        fi
+        
+
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
 
         ssh -o IdentitiesOnly=yes -i $key_path -T git@github.com >/dev/null 2>&1
         if [[ "$?" -gt 1 ]]; then
@@ -5962,7 +5974,36 @@ elif [[ ${nepi_mode} == 'SYSTEM' ]]; then
 fi
 }
 
+function nepiprint(){
+  sudo -v
+    nepi_mode=${NEPI_MODE}
+    echo "NEPI_MODE: ${nepi_mode}"
 
+    cur_folder=$(pwd)
+    if nepiconfig > /dev/null 2>&1 ; then
+      echo ""
+      echo "Connected to NEPI CONFIG folder at:"
+      echo $(pwd)
+      echo ""
+      echo "NEPI DOCKER SETTINGS"
+      echo "--------------------"
+      print_yaml_file ${NEPI_DOCKER_CONFIG}/nepi_docker_config.yaml
+      echo ""
+      echo "NEPI SYSTEM SETTINGS"
+      echo "--------------------"
+      print_yaml_file ${NEPI_SYSTEM_CONFIG}/etc/nepi_system_config.yaml
+
+    else
+      echo "Failed to connect to NEPI CONFIG folder"
+    fi
+    cd $cur_folder
+
+
+
+
+
+}
+export -f nepiprint
 
 function nepiprint(){
   sudo -v
@@ -6035,6 +6076,10 @@ pushr = Add,commit,push repo changes with optional comment msg in current repo o
 pullr = Push repo changes, then pull and merge any update to the latest repo
 pullrc = Discard any source changes and revert repo and submodules to latest remote commit.
 nepiprint = Print current NEPI DOCKER and SYSTEM configuration settings."
+<<<<<<< HEAD
+=======
+
+>>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
 
 
 
