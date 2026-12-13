@@ -452,7 +452,15 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         echo "Checking Network Config"
         echo "Got NEPI_STATIC_IP = ${NEPI_STATIC_IP}"
         echo "DHCP ENABLED = ${NEPI_WIRED_INTERNET_ENABLED}"
-        sleep 5
+
+
+        sleep 10
+        if [[ $recovery_enabled -eq 1 ]]; then
+            echo "Removing NEPI Recovery IP Alias - ${nepi_recovery_ip}"
+            recovery_enabled=0
+            skip_udpate=1
+            netremove_ipn_alias $NEPI_WIRED_INTERFACE $nepi_recovery_ip $skip_udpate
+        fi
         if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
             sninet
         else
