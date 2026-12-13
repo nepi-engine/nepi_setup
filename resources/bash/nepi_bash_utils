@@ -5228,7 +5228,6 @@ function nepigithub {
                                   fi  
                               done   
           fi
-<<<<<<< HEAD
 
           if [[ -n $ghub_email ]]; then
                   ghub_name=$(echo "$ghub_email" | sed -E 's/"?([^"]+)"? <.*>/\1/')
@@ -5239,18 +5238,6 @@ function nepigithub {
         fi
         
 
-=======
-
-          if [[ -n $ghub_email ]]; then
-                  ghub_name=$(echo "$ghub_email" | sed -E 's/"?([^"]+)"? <.*>/\1/')
-                  git config --global user.email "$ghub_email"
-                  git config --global user.name "$ghub_name"
-          
-          fi
-        fi
-        
-
->>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
 
         ssh -o IdentitiesOnly=yes -i $key_path -T git@github.com >/dev/null 2>&1
         if [[ "$?" -gt 1 ]]; then
@@ -6076,10 +6063,6 @@ pushr = Add,commit,push repo changes with optional comment msg in current repo o
 pullr = Push repo changes, then pull and merge any update to the latest repo
 pullrc = Discard any source changes and revert repo and submodules to latest remote commit.
 nepiprint = Print current NEPI DOCKER and SYSTEM configuration settings."
-<<<<<<< HEAD
-=======
-
->>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
 
 
 
