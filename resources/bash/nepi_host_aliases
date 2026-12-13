@@ -466,11 +466,6 @@ function nepiupdate() {
 }
 export -f nepiupdate
 
-<<<<<<< HEAD
-=======
-
-
->>>>>>> f64afa2535716232243fb3f6fb04c043a80d248d
 
 function nepicreate(){
   sudo -v
