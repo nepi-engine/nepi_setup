@@ -635,15 +635,15 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 fi
                                 ;;
                             "Update NEPI_GATEWAY_IP")
-                                read -p $'\n'"Enter a new Gateway IP Address, or Empty Line for None: " USER_INPUT
+                                read -p $'\n'"Enter a new Gateway IP Address, or Empty Line for NONE: " USER_INPUT
                                 if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=None
+                                    USER_INPUT=NONE
                                 fi
                                 if [[ "$USER_INPUT" == '' ]]; then
                                     echo ""
                                     break # Exit the select statement, re-display menu
                                 USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                elif is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                elif is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_GATEWAY_IP=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -652,12 +652,12 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 fi
                                 ;;
                             "Update NEPI_ALIAS_IP_1")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for None: " USER_INPUT
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for NONE: " USER_INPUT
                                 if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=None
+                                    USER_INPUT=NONE
                                 fi
                                 USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_ALIAS_IP_1=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -666,12 +666,12 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 fi
                                 ;;
                             "Update NEPI_ALIAS_IP_2")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for None: " USER_INPUT
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for NONE: " USER_INPUT
                                 if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=None
+                                    USER_INPUT=NONE
                                 fi
                                 USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_ALIAS_IP_2=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -680,12 +680,12 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 fi
                                 ;;
                             "Update NEPI_ALIAS_IP_3")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for None: " USER_INPUT
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask,, or Empty Line for NONE: " USER_INPUT
                                 if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=None
+                                    USER_INPUT=NONE
                                 fi
                                 USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_ALIAS_IP_3=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -694,12 +694,12 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 fi
                                 ;;
                             "Update NEPI_ALIAS_IP_4")
-                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for None: " USER_INPUT
+                                read -p $'\n'"Enter a new Alias IP Address/Netmask, or Empty Line for NONE: " USER_INPUT
                                 if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=None
+                                    USER_INPUT=NONE
                                 fi
                                 USER_INPUT=$(fix_ipv4_netmask "$USER_INPUT")
-                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                if is_valid_ipv4_netmask "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_ALIAS_IP_4=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -710,10 +710,10 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                             "Update NEPI_NTP_IP")
                                 read -p $'\n'"Enter a new NTP Source IP Address, or Empty Line to Clear: " USER_INPUT
                                 if [[ "${USER_INPUT}" == "" ]]; then
-                                    USER_INPUT=None
+                                    USER_INPUT=NONE
                                 fi
                                 USER_INPUT=fix_ipv4_netmask "$USER_INPUT"
-                                if is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                if is_valid_ipv4 "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_NTP_IP=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -728,7 +728,7 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 if [[ "$USER_INPUT" == '' ]]; then
                                     echo ""
                                     break # Exit the select statement, re-display menu
-                                elif is_valid_bool "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                elif is_valid_bool "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_FS_AB=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -742,7 +742,7 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 if [[ "$USER_INPUT" == '' ]]; then
                                     echo ""
                                     break # Exit the select statement, re-display menu
-                                elif is_valid_folder "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                elif is_valid_folder "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_IMPORT_PATH=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -755,7 +755,7 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
                                 if [[ "$USER_INPUT" == '' ]]; then
                                     echo ""
                                     break # Exit the select statement, re-display menu
-                                elif is_valid_folder "$USER_INPUT" || [[ "${USER_INPUT}" == "None" ]]; then
+                                elif is_valid_folder "$USER_INPUT" || [[ "${USER_INPUT}" == "NONE" ]]; then
                                     CURRENT_NEPI_EXPORT_PATH=$USER_INPUT
                                     echo ""
                                     break # Exit the select statement, re-display menu
@@ -904,6 +904,9 @@ if [ -f "$SYSTEM_SYS_CONFIG_FILE" ]; then
     update_yaml_value "NEPI_HOST_PW" 'encrypted' $SYSTEM_SYS_CONFIG_FILE
     update_yaml_value "NEPI_ADMIN_PW" 'encrypted' $SYSTEM_SYS_CONFIG_FILE
 
+    ####################
+    # Update NEPI Bash Files
+    ubrc
 
     echo ""
     echo "##################################"

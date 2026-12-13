@@ -89,21 +89,52 @@ else
                 COMMIT_NAME="unknown"
             fi
 
-            COMMIT_VERSION="${TAG_ARRAY[1]}"
-            if [[ -z "$COMMIT_VERSION" ]]; then
-                COMMIT_VERSION="XpXpX"
-            fi
+            # COMMIT_VERSION="${TAG_ARRAY[1]}"
+            # if [[ -z "$COMMIT_VERSION" ]]; then
+            #     COMMIT_VERSION="XpXpX"
+            # fi
 
-            COMMIT_HW_TYPE="${TAG_ARRAY[2]}"
-            if [[ -z "$COMMIT_HW_TYPE" ]]; then
-                COMMIT_HW_TYPE="unknown"
-            fi
+            # COMMIT_HW_TYPE="${TAG_ARRAY[2]}"
+            # if [[ -z "$COMMIT_HW_TYPE" ]]; then
+            #     COMMIT_HW_TYPE="unknown"
+            # fi
 
-            COMMIT_SW_DESC="${TAG_ARRAY[3]}"
-            if [[ -z "$COMMIT_SW_DESC" ]]; then
-                COMMIT_SW_DESC="unknown"
-            fi
+            # COMMIT_SW_DESC="${TAG_ARRAY[3]}"
+            # if [[ -z "$COMMIT_SW_DESC" ]]; then
+            #     COMMIT_SW_DESC="unknown"
+            # fi
             
+
+            #echo "NEPI_VERSION = ${NEPI_VERSION}"
+            COMMIT_VERSION=$NEPI_VERSION
+            if [[ -z "$COMMIT_VERSION" ]]; then
+                COMMIT_VERSION="${TAG_ARRAY[1]}"
+                if [[ -z "$COMMIT_VERSION" ]]; then
+                    COMMIT_VERSION="0p0p0"
+                fi
+            fi
+            COMMIT_VERSION=$(clean_tag_string $COMMIT_VERSION)
+
+            COMMIT_HW_TYPE=$NEPI_HW_TYPE
+            if [[ -z "$COMMIT_HW_TYPE" ]]; then
+                COMMIT_HW_TYPE="${TAG_ARRAY[2]}"
+                if [[ -z "$COMMIT_HW_TYPE" ]]; then
+                    COMMIT_HW_TYPE=$(get_hw_type)
+                fi
+            fi
+            COMMIT_HW_TYPE=$(clean_tag_string $COMMIT_HW_TYPE)
+
+            COMMIT_SW_DESC=$NEPI_SW_DESC
+            if [[ -z "$COMMIT_SW_DESC" || "$COMMIT_SW_DESC" == 'unknown' ]]; then
+                COMMIT_SW_DESC="${TAG_ARRAY[3]}"
+                if [[ -z "$COMMIT_SW_DESC" ]]; then
+                    COMMIT_SW_DESC="unknown" # Uknown until NEPI runs 
+                fi
+            fi
+            COMMIT_SW_DESC=$(clean_tag_string $COMMIT_SW_DESC)
+            
+
+
             COMMIT_DATE=$(date +%Y%m%d)
 
             commit_desc=$1

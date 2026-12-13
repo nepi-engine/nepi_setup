@@ -29,7 +29,14 @@ import yaml
 
 config_folder=os.path.dirname(sys.argv[0])
 config_file=config_folder + "/nepi_system_config.yaml"
-backup_file=config_folder + "/nepi_system_config.yaml.bak"
+if len(sys.argv) > 2:
+    arg2 = sys.argv[2]
+    if os.path.exists(arg2):
+        config_file=str(arg2)
+
+backup_file=config_file.replace('.yaml','.bak')
+
+
 
 
 print_list=[]

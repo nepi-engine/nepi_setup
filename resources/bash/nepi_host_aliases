@@ -466,18 +466,6 @@ function nepiupdate() {
 }
 export -f nepiupdate
 
-function nepiprint(){
-  sudo -v
-  echo "NEPI DOCKER SETTINGS"
-  echo "--------------------"
-  print_yaml_file ${NEPI_DOCKER_CONFIG}/nepi_docker_config.yaml
-  echo ""
-  echo "NEPI SYSTEM SETTINGS"
-  echo "--------------------"
-  print_yaml_file ${NEPI_SYSTEM_CONFIG}/etc/nepi_system_config.yaml
-}
-export -f nepiprint
-
 
 function nepicreate(){
   sudo -v
@@ -555,8 +543,7 @@ nepilogs = Show live NEPI Docker service journal file.
 nepibld = Builds the NEPI Docker File System from source code in ${NEPI_BUILD_REPO_FOLDER}.
 nepibldc = Clears SSH and other files, then builds the NEPI Docker File System from source code in ${NEPI_BUILD_REPO_FOLDER}.
 nepiupdate = Run NEPI Docker bash, folders, files, and config update processes.
-nepicreate = Export and Import a new NEPI Docker Image from running container
-nepiprint = Print current NEPI DOCKER and SYSTEM configuration settings."
+nepicreate = Export and Import a new NEPI Docker Image from running container."
 
 #nepilicense = Print the NEPI Software Licencse"
 

@@ -123,7 +123,9 @@ function nepibldc(){
   run_folder=$(pwd)
   nepistop
   echo "Cleaning NEPI System Folders"
-  sudo rm -r ${NEPI_BASE}/etc/*
+  
+  sudo rm -r ${NEPI_BASE}/etc/*  2>/dev/null
+  sudo rm -r ${NEPI_BASE}/bash/*  2>/dev/null
   sudo rm -r ${NEPI_BASE}/nepi_engine/etc/*  2>/dev/null
   sudo rm -r ${NEPI_BASE}/nepi_engine/lib/nepi_*  2>/dev/null
   sudo rm -r ${NEPI_BASE}/nepi_engine/share/nepi_*  2>/dev/null

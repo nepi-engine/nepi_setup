@@ -344,66 +344,69 @@ source $USER_UTILS_SOURCE
 
 nepi_ip=${NEPI_IP%%/*}
 echo "Updating with NEPI_IP ${NEPI_IP}"
-network_id="$(echo "$nepi_ip" | cut -d'.' -f1-3)"
+remote_id="$(echo "$nepi_ip" | cut -d'.' -f1-3)"
 nepi_id=$(echo "$nepi_ip" | cut -d '.' -f 4-)
 
 
-if [[ ${nepi_ip} != ${NEPI_IP_START} ]]; then
+if [[ ${remote_id} != ${nepi_id} ]]; then
+    
     echo ""
-    echo "Your NEPI DEVICE IP address has changed from: ${NEPI_IP_START} to: ${nepi_ip}"
-
-    remote_ip=${network_id}.5
-    if ! ping -c 1 -W 1 ${remote_ip} > /dev/null 2>&1; then
-        echo ""
-        echo "Your Remote System's IP address needs to be updated"
-        echo ""
-        echo "Do you want to use the defualt Remote System IP ${remote_ip} for your device"
-        choice=$(ask_yes_no)
-        if [[ "$choice" == 'no' ]]; then
-            valid_ip=0
-            while [[ $valid_ip -eq 0 ]]; do
-                echo ""
-                read -p $'\n'"Enter a new Remote System IP Address (Current = ${REMOTE_IP}): " USER_INPUT
-                echo ""
-                if is_valid_ipv4 "$USER_INPUT"; then
-                    export REMOTE_IP=$USER_INPUT
+    echo "Your NEPI Device IP address has changed from: ${NEPI_IP_START} to: ${nepi_ip}"
+    echo "Checking for connection at ${nepi_ip}"
+    if ! ping -c 1 -W 1 ${nepi_ip}; then
+        remote_ip=${remote_id}.5
+        if ! ping -c 1 -W 1 ${remote_ip} > /dev/null 2>&1; then
+            echo ""
+            echo "Failed to ping NEPI Device IP at ${nepi_ip}"
+            echo ""
+            echo "Do you want to use the defualt Remote System IP ${remote_ip} for your device"
+            choice=$(ask_yes_no)
+            if [[ "$choice" == 'no' ]]; then
+                valid_ip=0
+                while [[ $valid_ip -eq 0 ]]; do
                     echo ""
-                    valid_ip=1
-                else
-                    echo "Not A Valid IP Address"
+                    read -p $'\n'"Enter a new Remote System IP Address (Current = ${REMOTE_IP}): " USER_INPUT
                     echo ""
-                fi         
-            done
-        else
-            REMOTE_IP=$remote_ip
-        fi  
-        echo ""     
-        if systemctl is-active --quiet NetworkManager; then
-            slist=$(netlist_wired)
-            if [[ "$slist" != *"$network_id"*  ]]; then
-
-                if systemctl is-active --quiet NetworkManager; then
-                    echo ""
-                    echo "Do you want to update now?"
-                    choice=$(ask_yes_no)
-                    if [[ "$choice" == 'yes' ]]; then
+                    if is_valid_ipv4 "$USER_INPUT"; then
+                        export REMOTE_IP=$USER_INPUT
                         echo ""
-                        netset_custom "${REMOTE_IP}/24"
+                        valid_ip=1
+                    else
+                        echo "Not A Valid IP Address"
                         echo ""
-                        echo "Updated Static IPs"
-                        netlist_wired
-                        sleep 3
+                    fi         
+                done
+            else
+                REMOTE_IP=$remote_ip
+            fi  
+            echo ""     
+            if systemctl is-active --quiet NetworkManager; then
+                slist=$(netlist_wired)
+                if [[ "$slist" != *"$remote_id"*  ]]; then
 
-                    fi  
-                    echo ""  
+                    if systemctl is-active --quiet NetworkManager; then
+                        echo ""
+                        echo "Do you want to update now?"
+                        choice=$(ask_yes_no)
+                        if [[ "$choice" == 'yes' ]]; then
+                            echo ""
+                            netset_custom "${REMOTE_IP}/24"
+                            echo ""
+                            echo "Updated Static IPs"
+                            netlist_wired
+                            sleep 3
+
+                        fi  
+                        echo ""  
+                    fi
                 fi
-            fi
-        else
-            echo ""
-            echo "Unable to update your systems Network Adapter automatically"   
-            echo ""
-            echo "Your PC's network adapter should be set to ${REMOTE_IP}"
+            else
+                echo ""
+                echo "Unable to update your systems Network Adapter automatically"   
+                echo ""
+                echo "Your PC's network adapter should be set to ${REMOTE_IP}"
 
+            fi
         fi
     fi
 fi

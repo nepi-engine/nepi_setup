@@ -22,7 +22,13 @@
 
 sudo -v
 
-
+if [[ -v $1 ]]; then
+    if [[ -n $1 ]]; then
+        if [[ -f $1 ]]; then
+            config_file=$1
+        fi
+    fi
+fi
 
 if [[ ! -n $CONFIG_USER ]]; then
     CONFIG_USER=$(id -un)
@@ -60,15 +66,15 @@ echo ""
 
 CONFIG_FOLDER=$(cd -P "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)
 etc_folder=$CONFIG_FOLDER
-test_folder=$1
-if [[ -n $test_folder ]]; then
-    if [ ! -f "${test_folder}/load_system_config.sh" ]; then
-        echo " "
-    else
-        echo "Running ETC Update from config file ${test_folder}/load_system_config.sh"
-        etc_folder=$test_folder
-    fi
-fi
+# test_folder=$1
+# if [[ -n $test_folder ]]; then
+#     if [ ! -f "${test_folder}/load_system_config.sh" ]; then
+#         echo " "
+#     else
+#         echo "Running ETC Update from config file ${test_folder}/load_system_config.sh"
+#         etc_folder=$test_folder
+#     fi
+# fi
 ETC_FOLDER=$etc_folder
 echo "Using config folder ${etc_folder}"
 
@@ -85,7 +91,8 @@ fi
 if [ ! -f "${ETC_FOLDER}/load_system_config.sh" ]; then
   echo  "Could not find system config file at: ${ETC_FOLDER}/load_system_config.sh"
 else
-    source ${ETC_FOLDER}/load_system_config.sh
+
+    source ${ETC_FOLDER}/load_system_config.sh ${config_file}
     if [ $? -eq 1 ]; then
         echo "Failed to load ${ETC_FOLDER}/load_system_config.sh"
         exit 1

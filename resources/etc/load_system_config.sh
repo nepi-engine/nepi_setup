@@ -21,6 +21,8 @@
 
 # This script loads the nepi_system_config.yaml values
 
+
+
 if [[ ! -n $CONFIG_USER ]]; then
     CONFIG_USER=$(id -un)
     if [[ ${CONFIG_USER} == 'root' ]]; then
@@ -42,10 +44,6 @@ else
 fi
 
 CONFIG_FOLDER=$(cd -P "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)
-
-
-
-
 LOAD_SCRIPT=${CONFIG_FOLDER}/load_system_config.py
 
 
@@ -74,6 +72,15 @@ fi
 if [[ -f "$LOAD_SCRIPT" ]]; then
     success=0
     eval_cmd="load_vals=$(python3 $LOAD_SCRIPT )"  #2>/dev/null"
+    if [[ -v $1 ]]; then
+        if [[ -n $1 ]]; then
+            if [[ -f $1 ]]; then
+                eval_cmd="load_vals=$(python3 $LOAD_SCRIPT $1)"  #2>/dev/null"
+            fi
+        fi
+    fi
+
+    
     eval "$eval_cmd"
     #echo "${load_vals}"
     

@@ -199,7 +199,7 @@ else
             update_yaml_value "NEPI_IMPORT_TAG" $NEPI_IMPORT_TAG "$DOCKER_CONFIG_FILE"
 
 
-\
+
             #########################
             # Clear any existing staging images
 
@@ -305,6 +305,15 @@ else
                         wait
                         echo "Renaming staging import tag"
                         sudo docker rmi "nepi_staging:${NEPI_IMPORT_TAG}"
+                        
+                        sudo sudo mkdir ${SCFG}/patch 2>/dev/null
+                        patch_folder=${SCFG}/patch
+                        if [ -n "$(find "$patch_folder" -maxdepth 0 -type d -empty 2>/dev/null)" ]; then
+                        echo "No NEPI patches found"
+                        else
+                        echo "Deleting NEPI Patches in System Config"
+                        sudo rm -r ${SCFG}/patch/* 2>/dev/null
+fi
 
                         #############
                         echo ""

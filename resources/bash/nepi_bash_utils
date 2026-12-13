@@ -5000,7 +5000,6 @@ export -f nepiclonedev
 
 
 
-
 function nepigithub {
     key_name=$1
     sudo -v
@@ -5201,109 +5200,107 @@ function nepigithub {
 
 
 
-      key_name=$(basename "${key_path}")
-      
-      if [[ -f $key_path && $new_key -eq 1 ]]; then
-          eval "$(ssh-agent -s)"
-          if ssh-add ${key_path} > /dev/null; then
-            echo "Added key: ${key_file}"
-            cat ${key_path}.pub
-            echo "NEPI SSH Key updated to key file ${key_name}"
-          else
-            echo "Failed to add SSH key: ${key_file}"
+    key_name=$(basename "${key_path}")
+    
+    if [[ -f $key_path && $new_key -eq 1 ]]; then
+        eval "$(ssh-agent -s)"
+        if ssh-add ${key_path} > /dev/null; then
+          echo "Added key: ${key_file}"
+          cat ${key_path}.pub
+          echo "NEPI SSH Key updated to key file ${key_name}"
+        else
+          echo "Failed to add SSH key: ${key_file}"
+        fi
+        
+
+        g_email=$(git config user.email)
+        g_name=$(git config user.name)
+
+        if [[ -z $g_email || -z $g_name ]]; then
+          if [[ -z $ghub_email ]]; then
+                              while [[ -z "$ghub_email" ]]; do
+                                  read -p "Enter your GitHub email address: " USER_INPUT
+                                  if is_valid_email "$USER_INPUT"; then
+                                      echo "Using email ${USER_INPUT}"
+                                      ghub_email=$USER_INPUT
+                                  else
+                                      echo "Not A Valid Email"
+                                      return 1
+                                  fi  
+                              done   
           fi
+
+          if [[ -n $ghub_email ]]; then
+                  ghub_name=$(echo "$ghub_email" | sed -E 's/"?([^"]+)"? <.*>/\1/')
+                  git config --global user.email "$ghub_email"
+                  git config --global user.name "$ghub_name"
           
-
-          g_email=$(git config user.email)
-          g_name=$(git config user.name)
-
-          if [[ -z $g_email || -z $g_name ]]; then
-            if [[ -z $ghub_email ]]; then
-                                while [[ -z "$ghub_email" ]]; do
-                                    read -p "Enter your GitHub email address: " USER_INPUT
-                                    if is_valid_email "$USER_INPUT"; then
-                                        echo "Using email ${USER_INPUT}"
-                                        ghub_email=$USER_INPUT
-                                    else
-                                        echo "Not A Valid Email"
-                                        return 1
-                                    fi  
-                                done   
-            fi
-
-            if [[ -n $ghub_email ]]; then
-                    ghub_name=$(echo "$ghub_email" | sed -E 's/"?([^"]+)"? <.*>/\1/')
-                    git config --global user.email "$ghub_email"
-                    git config --global user.name "$ghub_name"
-            
-            fi
           fi
-         
+        fi
+        
 
 
-          ssh -o IdentitiesOnly=yes -i $key_path -T git@github.com >/dev/null 2>&1
-          if [[ "$?" -gt 1 ]]; then
-              echo ""
-              echo -e "${ORANGE}*** ADD YOUR NEW NEPI GITHUB SSH KEY TO YOUR GITHUB ACCOUNT BEFORE PROCEEDING ***"
-              echo -e "${ORANGE}"
-              echo -e "${ORANGE}1) Log Into Your GitHub Account at www.github.com"
-              echo -e "${ORANGE}2) Click on your User Icon, and select 'Settings"
-              echo -e "${ORANGE}3) Select 'SSH and GPG keys' from the left sidebar menu"
-              echo -e "${ORANGE}4) Click the 'New SSH key' button in the top right"
-              echo -e "${ORANGE}5) Enter the following information in the boxes provided,"
-              echo -e "${ORANGE}   Then click the 'Add SSH key' button"
-              echo -e "${WHITE}"
-              echo -e "${GREEN}<< TITLE >>"
-              echo -e "${WHITE}${key_name}"
-              echo -e "${WHITE}"
-              echo -e "${GREEN}<< KEY_TYPE >>"
-              echo -e "${WHITE}Authentication Key"
-              echo -e "${WHITE}"
-              echo -e "${GREEN}<< KEY >>"
-              echo -e "${WHITE}$(sudo cat ${key_path}.pub)"
-              echo -e "${WHITE}"
+        ssh -o IdentitiesOnly=yes -i $key_path -T git@github.com >/dev/null 2>&1
+        if [[ "$?" -gt 1 ]]; then
+            echo ""
+            echo -e "${ORANGE}*** ADD YOUR NEW NEPI GITHUB SSH KEY TO YOUR GITHUB ACCOUNT BEFORE PROCEEDING ***"
+            echo -e "${ORANGE}"
+            echo -e "${ORANGE}1) Log Into Your GitHub Account at www.github.com"
+            echo -e "${ORANGE}2) Click on your User Icon, and select 'Settings"
+            echo -e "${ORANGE}3) Select 'SSH and GPG keys' from the left sidebar menu"
+            echo -e "${ORANGE}4) Click the 'New SSH key' button in the top right"
+            echo -e "${ORANGE}5) Enter the following information in the boxes provided,"
+            echo -e "${ORANGE}   Then click the 'Add SSH key' button"
+            echo -e "${WHITE}"
+            echo -e "${GREEN}<< TITLE >>"
+            echo -e "${WHITE}${key_name}"
+            echo -e "${WHITE}"
+            echo -e "${GREEN}<< KEY_TYPE >>"
+            echo -e "${WHITE}Authentication Key"
+            echo -e "${WHITE}"
+            echo -e "${GREEN}<< KEY >>"
+            echo -e "${WHITE}$(sudo cat ${key_path}.pub)"
+            echo -e "${WHITE}"
 
-              echo -e "${ORANGE}"
-              read -p "Press enter after configuring your GitHub account with new ssh key"
-              echo -e "${WHITE}"
+            echo -e "${ORANGE}"
+            read -p "Press enter after configuring your GitHub account with new ssh key"
+            echo -e "${WHITE}"
 
+      fi
+
+    fi
+
+    key_name=$(basename "${key_path}")
+    ssh -o IdentitiesOnly=yes -i $key_path -T git@github.com >/dev/null 2>&1
+    if [[ "$?" -lt 2 ]]; then
+
+        echo -e "${WHITE}GitHub SSH Key authenticated with key file ${key_path}"
+        
+
+        export NEPI_GITHUB_SSH_KEY=$key_name
+        update_text_value $NEPI_BASH_UTILS "export NEPI_GITHUB_SSH_KEY=" "export NEPI_GITHUB_SSH_KEY=${NEPI_GITHUB_SSH_KEY}"
+        
+        echo "Using NEPI Github Key ${key_name}"
+
+        nepi_repo_folder="/home/${CONFIG_USER}/${NEPI_REPO_NAME}"
+        if [[ ! -d $nepi_repo_folder ]]; then
+          echo "Cloning NEPI Repo to ${nepi_repo_folder}"
+          echo "" 
+          cd "/home/${CONFIG_USER}"
+          nepiclone
         fi
 
+        echo -e "${GREEN}NEPI GITHUB SETUP COMPLETE"
+        echo -e "${WHITE}"
 
-
-          key_name=$(basename "${key_path}")
-          ssh -o IdentitiesOnly=yes -i $key_path -T git@github.com >/dev/null 2>&1
-          if [[ "$?" -lt 2 ]]; then
-
-              echo -e "${WHITE}GitHub SSH Key authenticated with key file ${key_path}"
-              
-
-              export NEPI_GITHUB_SSH_KEY=$key_name
-              update_text_value $NEPI_BASH_UTILS "export NEPI_GITHUB_SSH_KEY=" "export NEPI_GITHUB_SSH_KEY=${NEPI_GITHUB_SSH_KEY}"
-              
-              echo "Using NEPI Github Key ${key_name}"
-
-              nepi_repo_folder="/home/${CONFIG_USER}/${NEPI_REPO_NAME}"
-              if [[ ! -d $nepi_repo_folder ]]; then
-                echo "Cloning NEPI Repo to ${nepi_repo_folder}"
-                echo "" 
-                cd "/home/${CONFIG_USER}"
-                nepiclone
-              fi
-
-              echo -e "${GREEN}NEPI GITHUB SETUP COMPLETE"
-              echo -e "${WHITE}"
-
-          else
-              echo -e "${RED}GitHub SSH Key NOT AUTHENTICATED"
-              echo -e "${YELLOW}Fix errors and try again"
-              echo -e "${WHITE}"
-              return 1
-          fi
+    else
+        echo -e "${RED}GitHub SSH Key NOT AUTHENTICATED"
+        echo -e "${YELLOW}Fix errors and try again"
+        echo -e "${WHITE}"
+        return 1
     fi
 
 }
-
 export -f nepigithub
 
 function nepigithubdev {
@@ -5967,6 +5964,32 @@ fi
 
 
 
+function nepiprint(){
+  sudo -v
+    nepi_mode=${NEPI_MODE}
+    echo "NEPI_MODE: ${nepi_mode}"
+
+    cur_folder=$(pwd)
+    if nepiconfig > /dev/null 2>&1 ; then
+      echo ""
+      echo "Connected to NEPI CONFIG folder at:"
+      echo $(pwd)
+      echo ""
+      echo "NEPI DOCKER SETTINGS"
+      echo "--------------------"
+      print_yaml_file ${NEPI_DOCKER_CONFIG}/nepi_docker_config.yaml
+      echo ""
+      echo "NEPI SYSTEM SETTINGS"
+      echo "--------------------"
+      print_yaml_file ${NEPI_SYSTEM_CONFIG}/etc/nepi_system_config.yaml
+
+    else
+      echo "Failed to connect to NEPI CONFIG folder"
+    fi
+    cd $cur_folder
+}
+export -f nepiprint
+
 utilsn="${utilsn}
 ################################
 ### NEPI Dev FUNCTIONS
@@ -6010,8 +6033,8 @@ pulln = Push repo changes, then pull and merge any update to the latest NEPI sou
 pullnc = Discard any source changes and revert repo and submodules to latest remote commit.
 pushr = Add,commit,push repo changes with optional comment msg in current repo or submodule folder
 pullr = Push repo changes, then pull and merge any update to the latest repo
-pullrc = Discard any source changes and revert repo and submodules to latest remote commit."
-
+pullrc = Discard any source changes and revert repo and submodules to latest remote commit.
+nepiprint = Print current NEPI DOCKER and SYSTEM configuration settings."
 
 
 

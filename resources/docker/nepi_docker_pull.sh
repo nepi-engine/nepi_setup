@@ -225,6 +225,16 @@ else
                     fi
 
                     if [[ $success -eq 1 ]]; then
+
+                        sudo sudo mkdir ${SCFG}/patch 2>/dev/null
+                        patch_folder=${SCFG}/patch
+                        if [ -n "$(find "$patch_folder" -maxdepth 0 -type d -empty 2>/dev/null)" ]; then
+                        echo "No NEPI patches found"
+                        else
+                        echo "Deleting NEPI Patches in System Config"
+                        sudo rm -r ${SCFG}/patch/* 2>/dev/null
+                        fi
+
                         echo ""
                         echo "--------------------------"
                         echo "NEPI Image Pull Complete"

@@ -29,6 +29,9 @@ sudo -v
 
 source /root/.bashrc
 
+recovery_enabled=0
+nepi_recovery_ip=192.168.179.103/24
+
 if [[ ! -n $CONFIG_USER ]]; then
     CONFIG_USER=$(id -un)
     if [[ ${CONFIG_USER} == 'root' ]]; then
@@ -73,10 +76,13 @@ SYSTEM_SCRIPTS_FOLDER=${SETC_FOLDER}/scripts
 
 
 function nepiload(){
+    local config_file="$1"
+
+
     NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
     if [[ -f "$NEPI_CONFIG_LOAD_FILE" ]]; then
         echo "Running System Config Load Script: ${NEPI_CONFIG_LOAD_FILE}"
-        source $NEPI_CONFIG_LOAD_FILE
+        source $NEPI_CONFIG_LOAD_FILE ${config_file}
         if [ $? -eq 1 ]; then
             echo "Failed to load ${NEPI_CONFIG_LOAD_FILE}"
         fi
@@ -230,6 +236,14 @@ function NEPI_START_FUNCTION(){
     update_yaml_value "NEPI_STARTING" 0 $DOCKER_CONFIG_FILE
     echo "START SUCCEEDED. RETURNING TO MONITOR LOOP"
     echo ""
+
+    if [[ $recovery_enabled -eq 1 ]]; then
+        echo "Removing NEPI Recovery IP Alias - ${nepi_recovery_ip}"
+        recovery_enabled=0
+        skip_udpate=1
+        netremove_ipn_alias $NEPI_WIRED_INTERFACE $nepi_recovery_ip $skip_udpate
+    fi
+
     return 0
 }
 
@@ -256,7 +270,7 @@ if [[ ! -n "$NEPI_STATIC_IP" ]]; then
 fi
 
 nepi_static_ip=$NEPI_STATIC_IP
-nepi_recovery_ip=192.168.179.103/24
+
 
 
 ##########################
@@ -270,7 +284,7 @@ echo ""
 needs_setup=0
 if ! pingn  >/dev/null 2>&1; then
     if [[ "$NEPI_MANAGES_NETWORK" -eq 1 ]]; then
-        echo "Pingn FAILED"
+        echo "pingn FAILED"
         needs_setup=1
     fi
 fi
@@ -315,6 +329,7 @@ echo "Running Recovery Check"
 echo ""
 needs_recovery=0
 setup_good=1
+
 if ! pingn  >/dev/null 2>&1; then
     echo "Recovery Check pingn FAILED"
     setup_good=0
@@ -330,36 +345,37 @@ if [[ "$NEPI_MANAGES_NETWORK" -eq 1 &&  $needs_recovery -eq 1 ]]; then
             recovery_sec=$NEPI_RECOVERY_SEC
         fi
     fi
-    echo "Starting Recovery Mode"
     echo "Got NEPI_STATIC_IP = ${NEPI_STATIC_IP}"
-    echo "Starting NEPI Recovery Mode for 10 seconds using NEPI Factory IP - ${nepi_recovery_ip}"
+    echo "Adding NEPI Recovery IP Alias - ${nepi_recovery_ip}"
+    recovery_enabled=1
+    skip_udpate=1
+    netadd_ipn_alias $NEPI_WIRED_INTERFACE $nepi_recovery_ip $skip_udpate
+#     # Load NEPI FACTORY CONFIG
+#     echo "Setting Static IP to ${nepi_recovery_ip}"
+#     # Load NEPI FACTORY CONFIG
+#     export NEPI_STATIC_IP=nepi_recovery_ip
+#     LOAD_NEPI_CONFIG=0
+#     source  ${SETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG $nepi_recovery_ip
+#     if [[ "$?" -eq 0 ]]; then
+#         echo "In recovery IP address"
+#     else
+#         echo "Failed to run recovery IP address setup"
+#     fi
 
-    # Load NEPI FACTORY CONFIG
-    echo "Setting Static IP to ${nepi_recovery_ip}"
-    # Load NEPI FACTORY CONFIG
-    export NEPI_STATIC_IP=nepi_recovery_ip
-    LOAD_NEPI_CONFIG=0
-    source  ${SETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG $nepi_recovery_ip
-    if [[ "$?" -eq 0 ]]; then
-        echo "In recovery IP address"
-    else
-        echo "Failed to run recovery IP address setup"
-    fi
-
-    if [[ $setup_good -eq 1 ]]; then
-        echo "Sleeping for 10 seconds"
-        sleep $recovery_sec
-        echo "Reseting to config IP address"
-        export NEPI_STATIC_IP=nepi_static_ip
-        LOAD_NEPI_CONFIG=1
-        source  ${SETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG
-        # sleep 2
-        # if ! pingn; then
-        #     snnet
-        # fi
-    fi
-else
-    echo "Recovery Check PASSED"
+#     if [[ $setup_good -eq 1 ]]; then
+#         echo "Sleeping for 10 seconds"
+#         sleep $recovery_sec
+#         echo "Reseting to config IP address"
+#         export NEPI_STATIC_IP=nepi_static_ip
+#         LOAD_NEPI_CONFIG=1
+#         source  ${SETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG
+#         # sleep 2
+#         # if ! pingn; then
+#         #     snnet
+#         # fi
+#     fi
+# else
+#     echo "Recovery Check PASSED"
 fi
 
 
@@ -440,7 +456,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         else
             snnet
         fi
-
+        echo "NEPI Restart Complete"
         echo ""
         echo "Returning to NEPI Service Monitoring"
         echo "********************************"
@@ -450,16 +466,35 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         echo ""
         echo "---------------------------------"
         NEPI_CONFIG_UPDATE_FILE=/mnt/nepi_config/system_cfg/etc/update_etc_files.sh
+        NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
+        tmp_file="${NEPI_CONFIG_LOAD_FILE%.sh}.tmp"
+        update_file="${NEPI_CONFIG_LOAD_FILE%.sh}.update"
         echo "Got NEPI System Update Request"
+        echo "Creating tmp file ${tmp_file}"
+        cp $NEPI_CONFIG_UPDATE_FILE $tmp_file
+        update_yaml_value "NEPI_UPDATING_CONFIG" 1 $DOCKER_CONFIG_FILE
         if [[ -f $NEPI_CONFIG_UPDATE_FILE ]]; then
-                update_yaml_value "NEPI_UPDATING_CONFIG" 1 $DOCKER_CONFIG_FILE
-                echo "Updating NEPI System Config"
-                source $NEPI_CONFIG_UPDATE_FILE   
-        else
-            echo "Failed to find ${NEPI_CONFIG_UPDATE_FILE}"
+            
+            if [[ -f $update_file ]]; then
+                echo "Syncing ${update_file} to ${tmp_file}"
+                replace=1
+                sync_yaml_files $update_file $tmp_file $replace
+            fi
         fi
+
+        if [[ -f $tmp_file ]]; then
+            echo "Calling Update ETC Script with ${tmp_file}"
+            echo $(cat $tmp_file)
+            source $NEPI_CONFIG_UPDATE_FILE ${tmp_file}
+            #sleep 20
+        fi
+        echo "Removing update file ${update_file}"
+        rm $update_file
+        echo "Removing tmp file ${tmp_file}"
+        rm $tmp_file
         update_yaml_value "NEPI_UPDATING_CONFIG" 0 $DOCKER_CONFIG_FILE
         update_yaml_value "NEPI_UPDATE_CONFIG" 0 $DOCKER_CONFIG_FILE
+        echo "NEPI Update Complete"
         echo ""
         echo "Returning to NEPI Service Monitoring"
         echo "********************************"
@@ -479,6 +514,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         fi
         update_yaml_value "NEPI_EXPANDING_FS" 0 $DOCKER_CONFIG_FILE
         update_yaml_value "NEPI_EXPAND_FS" 0 $DOCKER_CONFIG_FILE
+        echo "NEPI Expand FS Complete"
         echo ""
         echo "Returning to NEPI Service Monitoring"
         echo "********************************"
