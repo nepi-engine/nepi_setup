@@ -1040,6 +1040,34 @@ function ndhcp(){
 export -f ndhcp
 
 
+
+function sndhcp(){
+    # ping -c 1 -W 1 8.8.8.8 > /dev/null 2>&1
+
+    # # Check the exit status of the ping command
+    # # 0 indicates success (internet connection)
+    # # Non-zero indicates failure (no internet connection)
+    # if [ $? -ne 0 ]; then
+    #   echo "Can't Ping Internet t 8.8.8.8"
+    #   return 1
+    # else
+    #   ping -c 1 -W 1 google.com > /dev/null 2>&1
+    #   if [ $? -ne 0 ]; then
+    #     echo "Can't Ping google.com"
+    #   return 1
+          echo "Resetting DHCP Clients"
+          echo "Killing existing DHCP clients"
+          kill $(ps aux | grep 'dhclient' | awk '{print $2}') >/dev/null 2>&1
+          echo "Renewing dhclient"
+          dhclient -nw > /dev/null 2>&1
+          #sudo kill $(ps aux | grep 'dhclient' | awk '{print $2}') >/dev/null 2>&1
+    #   fi
+    # fi
+    
+}
+export -f sndhcp
+
+
 function netget_ntp_ip(){
   sudo -v
   file=/etc/chrony/chrony.conf
@@ -1098,6 +1126,44 @@ function nclock(){
 export -f nclock
 
 
+function snclock(){
+      # This file sets up nepi bash aliases and util functions
+      # Check for internet connection by pinging a reliable public DNS server (e.g., Google's 8.8.8.8)
+      # -c 1: Send only one ping packet
+      # -W 1: Wait for 1 second for a response
+      ping -c 1 -W 1 $(netget_ntp_ip) > /dev/null 2>&1
+      if [ $? -ne 0 ]; then
+        ping -c 1 -W 1 8.8.8.8 > /dev/null 2>&1
+        if [ $? -ne 0 ]; then
+            echo "No Internet or NTP Server connection detected. Can't sync clocks"
+            return 1 # Exit with a non-zero status to indicate an error
+        fi
+      fi
+
+      
+     
+      if [[ "$(date +%Y)" -lt 2025 ]]; then
+        echo "NTP Server connection detected. Will try to sync clocks"
+        echo "Restarting chrony time service"
+        systemctl restart chronyd
+        sleep 1
+        chronyc -a makestep > /dev/null 2>&1
+      fi
+      #chronyc waitsync 1
+      # sudo chronyc -a makestep > /dev/null 2>&1
+      # echo "Forcing clock sync"
+      #sudo chronyc -a makestep > /dev/null 2>&1
+
+
+    if [[ "$(date +%Y)" -lt 2025 ]]; then
+        echo "Clock Not Updated"
+        return 1
+    else
+        echo "Clock Updated"
+    fi
+}
+export -f snclock
+
 
 function ninet(){
   sudo -v
@@ -1113,6 +1179,21 @@ function ninet(){
   fi
 }
 export function ninet
+
+
+function sninet(){
+  snnet
+  sndhcp # Enable DHCP internet connection if needed
+  if [[ $? -eq 0 ]]; then
+      sleep 4
+      wait
+      sleep 2
+  fi
+  if ! snclock; then # Connect to NTP server
+      return 1
+  fi
+}
+export function sninet
 
 ######################
 function netenable_wifi(){

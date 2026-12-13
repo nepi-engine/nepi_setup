@@ -24,8 +24,11 @@ sudo -v
 
 if [[ -v $1 ]]; then
     if [[ -n $1 ]]; then
+        echo "Got config file: ${1}"
         if [[ -f $1 ]]; then
             config_file=$1
+            echo "Found config file: ${config_file}"
+
         fi
     fi
 fi

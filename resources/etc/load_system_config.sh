@@ -72,17 +72,22 @@ fi
 if [[ -f "$LOAD_SCRIPT" ]]; then
     success=0
     eval_cmd="load_vals=$(python3 $LOAD_SCRIPT )"  #2>/dev/null"
+    config_file=''
     if [[ -v $1 ]]; then
         if [[ -n $1 ]]; then
             if [[ -f $1 ]]; then
-                eval_cmd="load_vals=$(python3 $LOAD_SCRIPT $1)"  #2>/dev/null"
+                config_file=$1
+                echo "Loading config file: ${config_file}"
+                eval_cmd="load_vals=$(python3 $LOAD_SCRIPT ${config_file})"  #2>/dev/null"
             fi
         fi
     fi
 
     
     eval "$eval_cmd"
-    #echo "${load_vals}"
+    if [[ -n $config_file ]]; then
+        echo "${load_vals}"
+    fi
     
     for entry in $load_vals; do
         export ${entry}

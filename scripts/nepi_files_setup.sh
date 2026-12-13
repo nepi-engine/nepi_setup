@@ -187,7 +187,7 @@ UPDATE_FILE=${UPDATE_PATH}/${CONFIG_FILENAME}
 
 find $UPDATE_PATH -mindepth 1 -maxdepth 1 -type d -exec sudo rm -rf {} +
 echo "Syncing files from ${SOURCE_PATH} to ${UPDATE_PATH}"
-sync_yaml_files $SOURCE_FILE $UPDATE_FILE 
+cp $SOURCE_FILE $UPDATE_FILE 
 sudo rsync -ar --exclude=${CONFIG_FILENAME} ${SOURCE_PATH}/ ${UPDATE_PATH}/
 
 

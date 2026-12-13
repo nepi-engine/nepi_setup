@@ -92,19 +92,24 @@ function nepiload(){
 
 }
 
-netlist_str=$(netlist)
+netlist_str=''
 NETLIST_FILE=${SETC_FOLDER}/netlist.txt
 function updatenetlist(){
     netlist_last=$netlist_str
     netlist_str=$(netlist)
-    netlist > ${NETLIST_FILE}.tmp
-    gateway=$(route -n | grep 'UG' | awk '{print $2}')
-    echo "Gateways: ${gateway}" >> ${NETLIST_FILE}.tmp
-    route=$(netget_router_ip)
-    echo "Route: ${route}" >> ${NETLIST_FILE}.tmp
-    echo "end_file" >> ${NETLIST_FILE}.tmp
-    if ! diff "${NETLIST_FILE}" "${NETLIST_FILE}.tmp" > /dev/null; then
-        mv ${NETLIST_FILE}.tmp $NETLIST_FILE
+    if [[ -z $netlist_str ]]; then
+        echo "Failed to Call netlist"
+    elif [[ ${netlist_last} != ${netlist_str} ]]; then
+        echo "Netlist Changed: ${netlist_str}"
+        netlist > ${NETLIST_FILE}.tmp
+        gateway=$(route -n | grep 'UG' | awk '{print $2}')
+        echo "Gateways: ${gateway}" >> ${NETLIST_FILE}.tmp
+        route=$(netget_router_ip)
+        echo "Route: ${route}" >> ${NETLIST_FILE}.tmp
+        echo "end_file" >> ${NETLIST_FILE}.tmp
+        if ! diff "${NETLIST_FILE}" "${NETLIST_FILE}.tmp" > /dev/null; then
+            mv ${NETLIST_FILE}.tmp $NETLIST_FILE
+        fi
     fi
 }
 
@@ -404,7 +409,7 @@ update_yaml_value "NEPI_FS_RESTART" 1 $DOCKER_CONFIG_FILE
 update_yaml_value "NEPI_STARTING" 0 $DOCKER_CONFIG_FILE
 
 netlist_str=''
-
+count=1
 while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
     ########################
@@ -450,9 +455,9 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         echo "Checking Network Config"
         echo "Got NEPI_STATIC_IP = ${NEPI_STATIC_IP}"
         echo "DHCP ENABLED = ${NEPI_WIRED_INTERNET_ENABLED}"
-
+        sleep 5
         if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
-            ninet
+            sninet
         else
             snnet
         fi
@@ -467,11 +472,12 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         echo "---------------------------------"
         NEPI_CONFIG_UPDATE_FILE=/mnt/nepi_config/system_cfg/etc/update_etc_files.sh
         NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
-        tmp_file="${NEPI_CONFIG_LOAD_FILE%.sh}.tmp"
-        update_file="${NEPI_CONFIG_LOAD_FILE%.sh}.update"
+        NEPI_CONFIG_FILE=${SETC_FOLDER}/nepi_system_config.yaml
+        tmp_file="${NEPI_CONFIG_FILE%.sh}.tmp"
+        update_file="${NEPI_CONFIG_FILE%.sh}.update"
         echo "Got NEPI System Update Request"
         echo "Creating tmp file ${tmp_file}"
-        cp $NEPI_CONFIG_UPDATE_FILE $tmp_file
+        cp $NEPI_CONFIG_FILE $tmp_file
         update_yaml_value "NEPI_UPDATING_CONFIG" 1 $DOCKER_CONFIG_FILE
         if [[ -f $NEPI_CONFIG_UPDATE_FILE ]]; then
             
@@ -488,10 +494,16 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
             source $NEPI_CONFIG_UPDATE_FILE ${tmp_file}
             #sleep 20
         fi
+        sleep 5
+        if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
+            sninet
+        else
+            snnet
+        fi
         echo "Removing update file ${update_file}"
-        rm $update_file
+        rm $update_file 2> /dev/null
         echo "Removing tmp file ${tmp_file}"
-        rm $tmp_file
+        rm $tmp_file 2> /dev/null
         update_yaml_value "NEPI_UPDATING_CONFIG" 0 $DOCKER_CONFIG_FILE
         update_yaml_value "NEPI_UPDATE_CONFIG" 0 $DOCKER_CONFIG_FILE
         echo "NEPI Update Complete"
@@ -580,7 +592,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_INTERNET_UPDATE" -eq 1 ]]; then
             echo "Restarting DHCP Internet server"
-            ninet
+            sninet
             update_yaml_value "NEPI_ETC_INTERNET_UPDATE" 0 $DOCKER_CONFIG_FILE
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -639,14 +651,15 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
     fi
     
-    sleep 1
+    sleep 2
 
     if [[ "$NEPI_MANAGES_NETWORK" -eq 1 ]]; then
         snnet
     fi
     updatenetlist
 
-
+    echo "Iteration: $count"
+    ((count++))
     
 done
 
