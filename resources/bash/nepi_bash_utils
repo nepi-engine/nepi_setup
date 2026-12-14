@@ -1601,7 +1601,7 @@ function netget_wired_ip_aliases(){
   check_name=$1
   ipn_list=$(netget_aliases $check_name)
   #echo $ipn_list
-  if [[ -n $ipns ]]; then
+  if [[ -n $ipn_list ]]; then
           while IFS= read -r line; do
               read -r text <<< "$line"
               ip="${text%%/*}"

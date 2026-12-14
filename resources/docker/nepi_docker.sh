@@ -372,7 +372,8 @@ setup_good=1
 if ! pingn  >/dev/null 2>&1; then
     snnet
     sleep 2
-elif [[ "$NEPI_RECOVERY_ENABLED" -eq 1  && "$nepi_static_ip" != "$nepi_recovery_ip" ]]; then
+fi
+if [[ "$NEPI_RECOVERY_ENABLED" -eq 1  && "$nepi_static_ip" != "$nepi_recovery_ip" ]]; then
     echo "Recovery IP Check Failed: ${nepi_static_ip} : {nepi_recovery_ip}"
     needs_recovery=1
 fi
@@ -682,10 +683,10 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
     fi
     
 
-    if [[ $recovery_enabled -eq 1 && $NEPI_RECOVERY_TIME -ne 0 && $SECONDS > $NEPI_RECOVERY_TIME ]]; then
+    if [[ $recovery_enabled -eq 1 && $NEPI_RECOVERY_SEC -ne 0 && $SECONDS -gt $NEPI_RECOVERY_SEC ]]; then
         echo ' '
         echo '################'
-        echo "Removing NEPI Recovery IP Alias - ${nepi_recovery_ip} RT: ${NEPI_RECOVERY_TIME} CT: ${SECONDS}"
+        echo "Removing NEPI Recovery IP Alias - ${nepi_recovery_ip} RT: ${NEPI_RECOVERY_SEC} CT: ${SECONDS}"
         echo '################'
         recovery_enabled=0
         skip_udpate=1
@@ -711,8 +712,3 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
 
 done
-
-
-
-
-
