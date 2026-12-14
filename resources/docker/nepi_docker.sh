@@ -99,7 +99,7 @@ function nepiload(){
 function syncUpdateFile(){
     update_file=${SETC_FOLDER}/nepi_system_config.update
     echo "Looking for Update File ${update_file}"
-    if [[ -f $NEPI_CONFIG_UPDATE_FILE ]]; then
+    # if [[ -f $NEPI_CONFIG_FILE ]]; then
         if [[ -f $update_file ]]; then
             echo "Syncing ${NEPI_CONFIG_FILE} to ${update_file}"
             sync_yaml_files $NEPI_CONFIG_FILE $update_file
@@ -107,7 +107,7 @@ function syncUpdateFile(){
         fi
         # echo "Removing update file ${update_file}"
         # rm $update_file 2> /dev/null
-    fi
+    # fi
 
 }
 
