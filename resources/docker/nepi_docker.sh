@@ -98,9 +98,12 @@ function nepiload(){
 
 function syncUpdateFile(){
     update_file=${SETC_FOLDER}/nepi_system_config.update
+
     echo "Looking for Update File ${update_file}"
     # if [[ -f $NEPI_CONFIG_FILE ]]; then
         if [[ -f $update_file ]]; then
+            echo "Found Update File ${update_file}"
+            echo $(cat $update_file)
             echo "Syncing ${NEPI_CONFIG_FILE} to ${update_file}"
             sync_yaml_files $NEPI_CONFIG_FILE $update_file
             cp  $update_file $NEPI_CONFIG_FILE
