@@ -105,8 +105,8 @@ function syncUpdateFile(){
             sync_yaml_files $NEPI_CONFIG_FILE $update_file
             cp  $update_file $NEPI_CONFIG_FILE
         fi
-        # echo "Removing update file ${update_file}"
-        # rm $update_file 2> /dev/null
+        echo "Removing update file ${update_file}"
+        rm $update_file 2> /dev/null
     # fi
 
 }
