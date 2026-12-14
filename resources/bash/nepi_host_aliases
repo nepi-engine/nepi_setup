@@ -139,7 +139,7 @@ export -f nepipusht
 function nepistop(){
   sudo -v
   echo "Stopping NEPI Docker Service"
-  sudo systemctl stop nepi_docker
+  # sudo systemctl stop nepi_docker
   bash ${NEPI_DOCKER_CONFIG}/nepi_docker_stop.sh
 }
 export -f nepistop
@@ -147,8 +147,11 @@ export -f nepistop
 function nepistart(){
   sudo -v
   echo "Stopping NEPI Docker Service"
-  sudo systemctl stop nepi_docker
+  # sudo systemctl stop nepi_docker
   bash ${NEPI_DOCKER_CONFIG}/nepi_docker_start.sh
+  # if systemctl is-enabled nepi_docker > /dev/null 2>&1; then
+  #   nepirestart
+  # fi
 }
 export -f nepistart
 
@@ -163,6 +166,9 @@ function nepistartc(){
   sudo rm -r $system_source_config
 
   bash ${NEPI_DOCKER_CONFIG}/nepi_docker_start.sh
+  # if systemctl is-enabled nepi_docker > /dev/null 2>&1; then
+  #   nepirestart
+  # fi
 }
 export -f nepistartc
 
@@ -444,7 +450,7 @@ export -f nepienable
 
 function nepidisable(){
   sudo -v
-  sudo systemctl stop nepi_docker
+  sudo systemctl stop nepi_docker 
   wait
   sudo systemctl disable nepi_docker
   echo "NEPI Docker Service disabled on next boot"
@@ -455,11 +461,26 @@ export -f nepidisable
 
 function nepirestart(){
   sudo -v
-  nepistop
-  sleep 2
+  if systemctl is-active nepi_docker > /dev/null 2>&1; then
+    systemctl stop nepi_docker
+    sleep 2
+  fi
   sudo systemctl restart nepi_docker
+  nepistatus
 }
 export -f nepirestart
+
+function nepiservice(){
+  sudo -v
+  if systemctl is-active nepi_docker > /dev/null 2>&1; then
+    systemctl stop nepi_docker
+    sleep 2
+  fi
+  cd $NEPI_DOCKER_CONFIG
+  sudo ./nepi_docker.sh
+
+}
+export -f nepiservice
 
 function nepiupdate() {
   sudo -v
@@ -539,7 +560,8 @@ nepisave = Save the active NEPI Image with all commits to a .archieve.tar file. 
 nepitag = Update the Software Description field in the active NEPI container.
 nepienable = Enable NEPI Docker service on next boot.
 nepidisable = Disable NEPI Docker service on next boot.
-nepirestart = Restart NEPI docker service.
+nepirestart = Restart NEPI docker service in background.
+nepiservice = Restart NEPI docker service in forground.
 nepistatus = Show the systemctl status for nepi_docker service.
 nepilogs = Show live NEPI Docker service journal file.
 nepibld = Builds the NEPI Docker File System from source code in ${NEPI_BUILD_REPO_FOLDER}.

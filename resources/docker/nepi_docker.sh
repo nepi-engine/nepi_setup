@@ -29,6 +29,7 @@ sudo -v
 
 source /root/.bashrc
 
+nepi_running=0
 recovery_enabled=0
 nepi_recovery_ip=192.168.179.103/24
 
@@ -69,10 +70,15 @@ DOCKER_CONFIG_LOAD_FILE=${DOCKER_FOLDER}/load_docker_config.sh
 DOCKER_STOP_FILE=${DOCKER_FOLDER}/nepi_docker_stop.sh
 
 SYSTEM_SCRIPTS_FOLDER=${SETC_FOLDER}/scripts
+
+
+NEPI_CONFIG_UPDATE_FILE=/mnt/nepi_config/system_cfg/etc/update_etc_files.sh
+NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
+NEPI_CONFIG_FILE=${SETC_FOLDER}/nepi_system_config.yaml
 ########################
 # Redefine any nepi_bash_util functions that require without sudo
 ######################
-
+       
 
 
 function nepiload(){
@@ -89,23 +95,45 @@ function nepiload(){
 
 }
 
-netlist_str=''
-NETLIST_FILE=${SETC_FOLDER}/netlist.txt
-function updatenetlist(){
-    netlist_last=$netlist_str
-    netlist_str=$(netlist)
-    if [[ -z $netlist_str ]]; then
+
+function syncUpdateFile(){
+    update_file=${SETC_FOLDER}/nepi_system_config.update
+    echo "Looking for Update File ${update_file}"
+    if [[ -f $NEPI_CONFIG_UPDATE_FILE ]]; then
+        if [[ -f $update_file ]]; then
+            echo "Syncing ${NEPI_CONFIG_FILE} to ${update_file}"
+            sync_yaml_files $NEPI_CONFIG_FILE $update_file
+            cp  $update_file $NEPI_CONFIG_FILE
+        fi
+        # echo "Removing update file ${update_file}"
+        # rm $update_file 2> /dev/null
+    fi
+
+}
+
+status_str=''
+SYSTEM_STATUS_FILE=${SETC_FOLDER}/system_status.txt
+function updateSystemStatus(){
+    netlist_last=$status_str
+    status_str=$(netlist)
+    if [[ -z $status_str ]]; then
         echo "Failed to Call netlist"
-    elif [[ ${netlist_last} != ${netlist_str} ]]; then
-        echo "Netlist Changed: ${netlist_str}"
-        netlist > ${NETLIST_FILE}.tmp
+    elif [[ ${netlist_last} != ${status_str} ]]; then
+        echo "Netlist Changed: ${status_str}"
+        netlist > ${SYSTEM_STATUS_FILE}.tmp
         gateway=$(route -n | grep 'UG' | awk '{print $2}')
-        echo "Gateways: ${gateway}" >> ${NETLIST_FILE}.tmp
+        if [[ -z $gateway ]]; then
+            gateway='--'       
+        fi 
+        echo "Gateways | ${gateway}" >> ${SYSTEM_STATUS_FILE}.tmp
         route=$(netget_router_ip)
-        echo "Route: ${route}" >> ${NETLIST_FILE}.tmp
-        echo "end_file" >> ${NETLIST_FILE}.tmp
-        if ! diff "${NETLIST_FILE}" "${NETLIST_FILE}.tmp" > /dev/null; then
-            mv ${NETLIST_FILE}.tmp $NETLIST_FILE
+        if [[ -z $route ]]; then
+            route='--'
+        fi
+        echo "Route | ${route}" >> ${SYSTEM_STATUS_FILE}.tmp
+        echo "end_file" >> ${SYSTEM_STATUS_FILE}.tmp
+        if ! diff "${SYSTEM_STATUS_FILE}" "${SYSTEM_STATUS_FILE}.tmp" > /dev/null; then
+            mv ${SYSTEM_STATUS_FILE}.tmp $SYSTEM_STATUS_FILE
         fi
     fi
 }
@@ -263,6 +291,7 @@ echo "##########################"
 
 echo ""
 echo "Loading NEPI System Config"
+
 nepiload
 
 
@@ -270,8 +299,12 @@ nepiload
 if [[ ! -n "$NEPI_STATIC_IP" ]]; then
     NEPI_STATIC_IP=192.168.179.103/24
 fi
-
 nepi_static_ip=$NEPI_STATIC_IP
+if [[ ! -n "$NEPI_RECOVERY_IP" ]]; then
+    NEPI_RECOVERY_IP=192.168.179.103/24
+fi
+nepi_recovery_ip=$NEPI_RECOVERY_IP
+
 
 
 
@@ -332,52 +365,23 @@ echo ""
 needs_recovery=0
 setup_good=1
 
+
 if ! pingn  >/dev/null 2>&1; then
-    echo "Recovery Check pingn FAILED"
-    setup_good=0
-    needs_recovery=1
+    snnet
+    sleep 2
 elif [[ "$NEPI_RECOVERY_ENABLED" -eq 1  && "$nepi_static_ip" != "$nepi_recovery_ip" ]]; then
-    echo "Recovery Check static ip FAILED"
+    echo "Recovery IP Check Failed: ${nepi_static_ip} : {nepi_recovery_ip}"
     needs_recovery=1
 fi
 if [[ "$NEPI_MANAGES_NETWORK" -eq 1 &&  $needs_recovery -eq 1 ]]; then
-    recovery_sec=10
-    if [[ "$NEPI_RECOVERY_SEC" =~ ^-?[0-9]+$ ]]; then
-        if [[ $NEPI_RECOVERY_SEC -gt 9 ]]; then
-            recovery_sec=$NEPI_RECOVERY_SEC
-        fi
-    fi
-    echo "Got NEPI_STATIC_IP = ${NEPI_STATIC_IP}"
-    echo "Adding NEPI Recovery IP Alias - ${nepi_recovery_ip}"
+
+    echo ' '
+    echo '################'
+    echo "Adding NEPI Recovery IP Alias - ${nepi_recovery_ip} for NEPI_STATIC_IP = ${NEPI_STATIC_IP}"
+    echo '################'
     recovery_enabled=1
     skip_udpate=1
     netadd_ipn_alias $NEPI_WIRED_INTERFACE $nepi_recovery_ip $skip_udpate
-#     # Load NEPI FACTORY CONFIG
-#     echo "Setting Static IP to ${nepi_recovery_ip}"
-#     # Load NEPI FACTORY CONFIG
-#     export NEPI_STATIC_IP=nepi_recovery_ip
-#     LOAD_NEPI_CONFIG=0
-#     source  ${SETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG $nepi_recovery_ip
-#     if [[ "$?" -eq 0 ]]; then
-#         echo "In recovery IP address"
-#     else
-#         echo "Failed to run recovery IP address setup"
-#     fi
-
-#     if [[ $setup_good -eq 1 ]]; then
-#         echo "Sleeping for 10 seconds"
-#         sleep $recovery_sec
-#         echo "Reseting to config IP address"
-#         export NEPI_STATIC_IP=nepi_static_ip
-#         LOAD_NEPI_CONFIG=1
-#         source  ${SETC_FOLDER}/scripts/update_etc_wired_static.sh $LOAD_NEPI_CONFIG
-#         # sleep 2
-#         # if ! pingn; then
-#         #     snnet
-#         # fi
-#     fi
-# else
-#     echo "Recovery Check PASSED"
 fi
 
 
@@ -397,16 +401,49 @@ echo ""
 echo "Loading NEPI System Config"
 nepiload
 
+echo "Loading NEPI Docker Config"
 update_yaml_value "NEPI_SERVICE_RUNNING" 0 $DOCKER_CONFIG_FILE
+source ${DOCKER_FOLDER}/load_docker_config_nosudo.sh > /dev/null 2>&1
+echo "Got NEPI_RUNNING: ${NEPI_RUNNING}"
 
 
-CONFIG_MODE=SYSTEM
 NEPI_FS_RESTART=1
-update_yaml_value "NEPI_FS_RESTART" 1 $DOCKER_CONFIG_FILE
+CONFIG_MODE=SYSTEM
+if [[ $NEPI_RUNNING -eq 1 ]]; then
+    echo "Resetting NEPI_RUNNING: 0"
+    update_yaml_value "NEPI_RUNNING" 0 $DOCKER_CONFIG_FILE
+    sleep 2
+    source ${DOCKER_FOLDER}/load_docker_config_nosudo.sh > /dev/null 2>&1
+echo "Got NEPI_RUNNING: ${NEPI_RUNNING}"
+fi
+if [[ $NEPI_RUNNING -eq 1 ]]; then
+    echo ' '
+    echo '################'
+    echo 'NEPI RUNNING'
+    echo '################'
+    echo ' '
+    NEPI_FS_RESTART=0
+else
+    echo ' '
+    echo '################'
+    echo 'NEPI NOT RUNNING. WILL RESTART NEPI'
+    echo '################'
+    echo ' '
+fi
+
+
+
+update_yaml_value "NEPI_FS_RESTART" $NEPI_FS_RESTART $DOCKER_CONFIG_FILE
 update_yaml_value "NEPI_STARTING" 0 $DOCKER_CONFIG_FILE
 
-netlist_str=''
+status_str=''
 count=1
+SECONDS=0
+echo ' '
+echo '################'
+echo 'STARTING NEPI MONITORING LOOP'
+echo '################'
+echo ' '
 while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
     ########################
@@ -429,7 +466,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
     # echo "####################"
 
     update_yaml_value "NEPI_SERVICE_RUNNING" 1 $DOCKER_CONFIG_FILE
-
+    update_yaml_value "NEPI_RUNNING" 0 $DOCKER_CONFIG_FILE
     ##################################
     if [[ "$NEPI_FS_RESTART" -eq 1 && "$NEPI_STARTING" -eq 0 ]]; then
         update_yaml_value "NEPI_FS_RESTART" 0 $DOCKER_CONFIG_FILE
@@ -452,20 +489,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         echo "Checking Network Config"
         echo "Got NEPI_STATIC_IP = ${NEPI_STATIC_IP}"
         echo "DHCP ENABLED = ${NEPI_WIRED_INTERNET_ENABLED}"
-
-
-        sleep 10
-        if [[ $recovery_enabled -eq 1 ]]; then
-            echo "Removing NEPI Recovery IP Alias - ${nepi_recovery_ip}"
-            recovery_enabled=0
-            skip_udpate=1
-            netremove_ipn_alias $NEPI_WIRED_INTERFACE $nepi_recovery_ip $skip_udpate
-        fi
-        if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
-            sninet
-        else
-            snnet
-        fi
+ 
         echo "NEPI Restart Complete"
         echo ""
         echo "Returning to NEPI Service Monitoring"
@@ -475,25 +499,16 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
     elif [[ "$NEPI_UPDATE_CONFIG" -eq 1 ]]; then
         echo ""
         echo "---------------------------------"
-        NEPI_CONFIG_UPDATE_FILE=/mnt/nepi_config/system_cfg/etc/update_etc_files.sh
-        NEPI_CONFIG_LOAD_FILE=${SETC_FOLDER}/load_system_config.sh
-        NEPI_CONFIG_FILE=${SETC_FOLDER}/nepi_system_config.yaml
-        update_file=${SETC_FOLDER}/nepi_system_config.update
-        echo "Got NEPI System Update Request"
+
+        
         update_yaml_value "NEPI_UPDATING_CONFIG" 1 $DOCKER_CONFIG_FILE
-        if [[ -f $NEPI_CONFIG_UPDATE_FILE ]]; then
-            
-            if [[ -f $update_file ]]; then
-                echo "Syncing ${NEPI_CONFIG_FILE} to ${update_file}"
-                sync_yaml_files $NEPI_CONFIG_FILE $update_file
-                cp  $update_file $NEPI_CONFIG_FILE
-            fi
-            echo "Calling Update ETC Script"
-            source $NEPI_CONFIG_UPDATE_FILE
-            #sleep 20
-        fi
-        #echo "Removing update file ${update_file}"
-        rm $update_file 2> /dev/null
+        syncUpdateFile
+        echo "Got NEPI System Update Request"
+        echo "Calling Update ETC Script"
+        source $NEPI_CONFIG_UPDATE_FILE
+        #sleep 20
+
+
         sleep 5
         if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
             sninet
@@ -534,6 +549,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         ##################################
         if [[ "$NEPI_FS_IMPORT" -eq 1 ]]; then
             echo "Calling: nepi_docker_import"
+            syncUpdateFile
             source ${DOCKER_FOLDER}/nepi_docker_import.sh $NEPI_IMPORT_FILE
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -542,6 +558,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_FS_SWITCH" -eq 1 ]]; then
             echo "Calling: nepi_docker_switch"
+            syncUpdateFile
             source ${DOCKER_FOLDER}/nepi_docker_switch.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -550,6 +567,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_HOSTNAME_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_hostname"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_hostname.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -558,6 +576,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_TIME_NTPS_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_time_ntps"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_time_ntps.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -566,6 +585,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIRED_STATIC_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wired_static"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wired_static.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -574,6 +594,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIRED_ALIASES_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wired_aliases"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wired_aliases.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -582,6 +603,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIRED_DHCP_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wired_dhcp"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wired_dhcp.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -590,6 +612,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_INTERNET_UPDATE" -eq 1 ]]; then
             echo "Restarting DHCP Internet server"
+            syncUpdateFile
             sninet
             update_yaml_value "NEPI_ETC_INTERNET_UPDATE" 0 $DOCKER_CONFIG_FILE
             echo ""
@@ -599,6 +622,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIFI_ENABLE_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wifi_enable"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wifi_enable.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -607,6 +631,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIFI_LOW_POWER_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wifi_low_power"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wifi_low_power.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -615,6 +640,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIFI_CLIENT_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wifi_client"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wifi_client.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -623,6 +649,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_ETC_WIFI_ACCESS_POINT_UPDATE" -eq 1 ]]; then
             echo "Calling: update_etc_wifi_access_point"
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_wifi_access_point.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -630,7 +657,8 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
         fi
 
         if [[ "$NEPI_ETC_SSH_KEY_UPDATE" -eq 1 ]]; then
-            echo "Calling: update_etc_ssh_key"
+            echo "Calling: update_etc_ssh_key"\
+            syncUpdateFile
             source ${SYSTEM_SCRIPTS_FOLDER}/update_etc_ssh_keys.sh
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -639,6 +667,7 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
         if [[ "$NEPI_FS_EXPORT" -eq 1 && "$NEPI_RUNNING" -eq 1 ]]; then
             echo "Calling: nepi_docker_export"
+            syncUpdateFile
             source ${DOCKER_FOLDER}/nepi_docker_export.sh $NEPI_EXPORT_FILE
             echo ""
             echo "Returning to NEPI Service Monitoring"
@@ -649,16 +678,35 @@ while [[ "$CONFIG_MODE" != "STOP" ]]; do
 
     fi
     
-    sleep 2
+
+    if [[ $recovery_enabled -eq 1 && $NEPI_RECOVERY_TIME -ne 0 && $SECONDS > $NEPI_RECOVERY_TIME ]]; then
+        echo ' '
+        echo '################'
+        echo "Removing NEPI Recovery IP Alias - ${nepi_recovery_ip} RT: ${NEPI_RECOVERY_TIME} CT: ${SECONDS}"
+        echo '################'
+        recovery_enabled=0
+        skip_udpate=1
+        netremove_ipn_alias $NEPI_WIRED_INTERFACE $nepi_recovery_ip $skip_udpate
+    
+        if [[ $NEPI_WIRED_INTERNET_ENABLED -eq 1 ]]; then
+            sninet
+        else
+            snnet
+        fi
+    fi
+
+    sleep 1
 
     if [[ "$NEPI_MANAGES_NETWORK" -eq 1 ]]; then
         snnet
     fi
-    updatenetlist
+    updateSystemStatus
 
     # echo "Iteration: $count"
     # ((count++))
     
+
+
 done
 
 
