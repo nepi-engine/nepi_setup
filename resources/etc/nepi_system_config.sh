@@ -35,8 +35,6 @@ fi
 
 sudo -v
 
-nepistop
-
 if [[ ! -n $CONFIG_USER ]]; then
     CONFIG_USER=$(id -un)
     if [[ ${CONFIG_USER} == 'root' ]]; then
