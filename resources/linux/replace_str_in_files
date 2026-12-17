@@ -38,7 +38,9 @@
 grep -r ros_ ./ > search
 
 
-find . -type f -exec perl -i -pe 's|str2replace|replace_str|g' {} +
+find . -type f -exec perl -i -pe 's|user_restriction_options|restriction_options|g' {} +
+
+find . -type f -exec perl -i -pe 's|user_restrict|deploy_restrict|g' {} +
 
 Example
 
